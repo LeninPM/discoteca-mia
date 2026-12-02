@@ -92,6 +92,15 @@ Lee también `AGENTS.md` (reglas de código) y `README.md` (cómo ejecutar y rec
   - Restricciones únicas con nombre: `uk_reclamo_orden` (un reclamo por orden) y `uk_invitado_evento_dni` (un DNI por evento). `ManejadorErrores` también convierte `DataIntegrityViolationException` en el mensaje de cambio simultáneo.
   - **Ojo:** con `ddl-auto=update`, Hibernate **no** agrega `@Column(unique = true)` a una columna que ya existe; hay que usar `@Table(uniqueConstraints = @UniqueConstraint(name = ...))`.
   - `mvn test` da 183/183, y en MySQL se probó una segunda recepción y un segundo reclamo, ambos rechazados.
+- **Revisión de Codex a Eventos y Control de Acceso (02/12):** 11 hallazgos; 7 eran reales. Se corrigió:
+  - Control de Acceso:
+    - `@Version` en `BoletoAcceso`, para que el boleto no registre dos ingresos.
+    - `@Version` en `EventoTematico`; el ingreso carga el evento con `IEventoTematicoRepository.buscarParaIngreso` (`OPTIMISTIC_FORCE_INCREMENT`), para que el aforo no se supere en paralelo.
+    - Por DNI se usa el boleto vigente del evento más próximo que no haya pasado (`buscarVigentesPorDni`).
+    - Se rechazan los boletos de eventos pasados o cancelados. [verificar] El grupo puede exigir que el evento sea hoy.
+  - Eventos: `@Version` en `PresupuestoEvento` y restricciones únicas `uk_presupuesto_evento`, `uk_promotor_evento` y `uk_evento_nombre_fecha`; esta última no la reportó Codex, pero es el mismo problema.
+  - `mvn test` da 190/190 y se probó en MySQL (ingreso por DNI, segundo presupuesto y segunda asignación rechazados).
+- **Codex revisó los 7 módulos:** 57 hallazgos en total, 20 reales y corregidos (casi todos de concurrencia).
 - **Git:** repositorio local creado el 02/12 en la rama `main`, con primer commit `d67816d` y sin remoto. `.gitignore` deja fuera los .docx y .zip (documentos del grupo, 35 MB) y `target/`. `.gitattributes` fija `mvnw` en LF. Hacer commit al terminar cada cambio; no hacer push sin que el usuario lo pida.
 - **Los 7 módulos y los 40 CUS están hechos.** Lo siguiente es revisar con el grupo los [verificar] de cada módulo (esta sección), comparar las entidades con el script SQL del grupo (pendiente 2) y probar con MySQL. La referencia de los 40 DAS se saca con el script de la sección Fuentes.
 - Fuera de los diagramas (se agregaron por necesidad): `SesionInterceptor`, `UsuarioInicial` (primer usuario con `ADMIN_PASSWORD`, o una clave generada que se muestra en consola; con `miaclub.usuarios-demo=true`, uno por rol), `POST /logout` y `GET /` en AutenticacionController, y la columna `rol` en tblUsuario.

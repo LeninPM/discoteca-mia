@@ -38,4 +38,8 @@ public class BoletoAcceso {
     private String dniCliente;
     private String nombreCliente;
     private LocalDate fechaNacimientoCliente;
+
+    /** Bloqueo optimista: el mismo boleto no puede registrar dos ingresos aunque dos guardias lo escaneen a la vez. */
+    @Version
+    private long version;
 }

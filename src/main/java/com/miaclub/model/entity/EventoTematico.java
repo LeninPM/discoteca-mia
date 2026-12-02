@@ -12,7 +12,8 @@ import java.time.LocalDate;
  * se creó antes porque Reservas lo necesita en el cuadro combinado "Evento".
  */
 @Entity
-@Table(name = "tblEventoTematico")
+@Table(name = "tblEventoTematico",   // "Evento ya registrado" también si dos registros llegan a la vez
+        uniqueConstraints = @UniqueConstraint(name = "uk_evento_nombre_fecha", columnNames = {"nombre", "fecha"}))
 @Getter
 @Setter
 public class EventoTematico {
@@ -29,6 +30,10 @@ public class EventoTematico {
     private LocalDate fecha;
     private BigDecimal precioEntrada;
     private String estado;
+
+    /** Bloqueo optimista: Registrar Ingreso de Aforo sube la versión del evento para que el aforo no se supere en paralelo. */
+    @Version
+    private long version;
 
     /** Texto del cuadro combinado "Evento". */
     public String getDescripcion() {

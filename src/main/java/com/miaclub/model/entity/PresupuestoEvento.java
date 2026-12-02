@@ -8,7 +8,8 @@ import java.math.BigDecimal;
 
 /** Presupuesto de un evento (clase PresupuestoEvento del diagrama de clases). */
 @Entity
-@Table(name = "tblPresupuestoEvento")
+@Table(name = "tblPresupuestoEvento",   // un presupuesto por evento, aunque dos registros lleguen a la vez
+        uniqueConstraints = @UniqueConstraint(name = "uk_presupuesto_evento", columnNames = "idEvento"))
 @Getter
 @Setter
 public class PresupuestoEvento {
@@ -26,4 +27,8 @@ public class PresupuestoEvento {
 
     /** Pendiente o Aprobado. [verificar] Ningún CUS aprueba presupuestos todavía. */
     private String estado;
+
+    /** Bloqueo optimista: si dos usuarios actualizan el presupuesto a la vez, el segundo no pisa al primero. */
+    @Version
+    private long version;
 }

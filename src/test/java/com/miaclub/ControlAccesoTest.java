@@ -51,9 +51,13 @@ class ControlAccesoTest {
     }
 
     BoletoAcceso boleto(String codigo, String dni, LocalDate nacimiento, String estado) {
+        return boletoDe(evento, codigo, dni, nacimiento, estado);
+    }
+
+    BoletoAcceso boletoDe(EventoTematico ev, String codigo, String dni, LocalDate nacimiento, String estado) {
         BoletoAcceso b = new BoletoAcceso();
         b.setCodigoQR(codigo);
-        b.setIdEvento(evento.getIdEvento());
+        b.setIdEvento(ev.getIdEvento());
         b.setTipo("General");
         b.setPrecio(new BigDecimal("30"));
         b.setDniCliente(dni);
@@ -176,6 +180,36 @@ class ControlAccesoTest {
             assertThat(ingreso.getAforoActual()).isEqualTo(1);
             assertThat(invitados.findById(inv.getIdInvitado()).orElseThrow().getEstado()).isEqualTo("Ingresó");
             ingresar("MIA-0005", "error", "Boleto inválido o ya utilizado");   // no se puede usar dos veces
+        }
+
+        @Test
+        void porDniUsaElBoletoDelEventoMasProximo() throws Exception {   // revisión de Codex: antes podía gastar el de otro evento
+            EventoTematico manana = ReservasDatosPrueba.evento("Fiesta de mañana");
+            manana.setFecha(LocalDate.now().plusDays(1));   // más próximo que "Noche de Salsa" (en 5 días)
+            manana = eventos.save(manana);
+            BoletoAcceso lejano = boleto("SALSA-1", "55555555", adulto, BoletoAcceso.VIGENTE);
+            BoletoAcceso cercano = boletoDe(manana, "MANANA-1", "55555555", adulto, BoletoAcceso.VIGENTE);
+            ingresar("55555555", "ok", "Ingreso registrado correctamente");
+            assertThat(boletos.findById(cercano.getIdBoleto()).orElseThrow().getEstado()).isEqualTo(BoletoAcceso.UTILIZADO);
+            assertThat(boletos.findById(lejano.getIdBoleto()).orElseThrow().getEstado()).isEqualTo(BoletoAcceso.VIGENTE);
+        }
+
+        @Test
+        void boletoDeUnEventoPasadoNoEntra() throws Exception {
+            EventoTematico ayer = ReservasDatosPrueba.evento("Fiesta de ayer");
+            ayer.setFecha(LocalDate.now().minusDays(1));
+            ayer = eventos.save(ayer);
+            boletoDe(ayer, "AYER-1", "66666666", adulto, BoletoAcceso.VIGENTE);   // quedó "Vigente" por error
+            ingresar("AYER-1", "error", "Boleto inválido o ya utilizado");
+            ingresar("66666666", "error", "Boleto inválido o ya utilizado");
+        }
+
+        @Test
+        void cadaIngresoSubeLaVersionDelEvento() throws Exception {   // así dos ingresos simultáneos chocan (aforo)
+            long antes = eventos.findById(evento.getIdEvento()).orElseThrow().getVersion();
+            boleto("V-1", "77777777", adulto, BoletoAcceso.VIGENTE);
+            ingresar("V-1", "ok", "Ingreso registrado correctamente");
+            assertThat(eventos.findById(evento.getIdEvento()).orElseThrow().getVersion()).isGreaterThan(antes);
         }
     }
 }

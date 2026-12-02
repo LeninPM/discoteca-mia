@@ -4,6 +4,7 @@ import com.miaclub.model.dto.ConsultarBoletoDeAccesoDTO;
 import com.miaclub.model.dto.ConsultarListaDeInvitadosDTO;
 import com.miaclub.model.dto.RegistrarIngresoDeAforoDTO;
 import com.miaclub.model.entity.BoletoAcceso;
+import com.miaclub.model.entity.EventoTematico;
 import com.miaclub.model.entity.RegistroAcceso;
 import com.miaclub.model.entity.RegistroInvitados;
 import com.miaclub.model.evento.OperacionRealizadaEvent;
@@ -83,16 +84,22 @@ public class ControlAccesoServiceImpl implements IControlAccesoService {
     @Override
     @Transactional
     public RegistroAcceso registrarIngreso(RegistrarIngresoDeAforoDTO dto, String usuario) {
-        // Buscar boleto de acceso: por código, o por DNI (boleto vigente del cliente)
+        // Buscar boleto de acceso: por código, o por DNI (boleto vigente del evento más próximo que no haya pasado)
+        LocalDate hoy = LocalDate.now();
         String texto = dto.getBoletoODni().trim();
         BoletoAcceso boleto = boletoMapper.esDni(texto)
-                ? boletoRepository.findFirstByDniClienteAndEstado(texto, BoletoAcceso.VIGENTE).orElse(null)
+                ? boletoRepository.buscarVigentesPorDni(texto, hoy).stream().findFirst().orElse(null)
                 : boletoRepository.findByCodigoQR(boletoMapper.aCodigo(texto)).orElse(null);
-        if (boleto == null || !BoletoAcceso.VIGENTE.equals(boleto.getEstado())) {
-            throw new ReglaNegocioException("Boleto inválido o ya utilizado");          // ¿El boleto está vigente? -> no
+        // Evento cargado con bloqueo optimista: dos ingresos simultáneos al mismo evento no pueden superar el aforo
+        EventoTematico evento = boleto == null ? null : eventoRepository.buscarParaIngreso(boleto.getIdEvento()).orElse(null);
+        // ¿El boleto está vigente? Además, su evento no puede haber pasado ni estar cancelado.
+        // [verificar] El grupo puede exigir que el evento sea hoy: cambiar "isBefore(hoy)" por "!isEqual(hoy)".
+        if (boleto == null || !BoletoAcceso.VIGENTE.equals(boleto.getEstado()) || evento == null
+                || evento.getFecha().isBefore(hoy) || "Cancelado".equals(evento.getEstado())) {
+            throw new ReglaNegocioException("Boleto inválido o ya utilizado");
         }
         if (boleto.getFechaNacimientoCliente() == null
-                || boleto.getFechaNacimientoCliente().plusYears(18).isAfter(LocalDate.now())) {
+                || boleto.getFechaNacimientoCliente().plusYears(18).isAfter(hoy)) {
             throw new ReglaNegocioException("Ingreso denegado: menor de edad");        // ¿El cliente es mayor de edad? -> no
         }
         long aforoActual = accesoRepository.countByIdEvento(boleto.getIdEvento());
