@@ -1,0 +1,14 @@
+target/
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+.env
+
+# Documentos del grupo (Word y modelo RSA): binarios grandes que se manejan fuera de git.
+# Para versionar el modelo RSA, borrar la línea de *.zip (o agregar: !ProyectoDiscotecaMia_v6.zip).
+*.docx
+*.zip

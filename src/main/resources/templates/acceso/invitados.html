@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Lista de invitados</title></head>
+<body>
+<main class="space-y-6">
+    <form th:action="@{/acceso/invitados}" th:object="${criterios}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4">
+        <h1 class="text-2xl font-bold">Lista de invitados</h1>
+        <div class="grid md:grid-cols-2 gap-4">
+            <div th:replace="~{fragments/campos :: comboId('idEvento', 'Evento', ${eventos})}"></div>
+            <div th:replace="~{fragments/campos :: campoTexto('invitado', 'Invitado (DNI o nombre)', 'text')}"></div>
+        </div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </div>
+    </form>
+
+    <!-- Grilla "Invitados" -->
+    <div th:if="${invitados != null}" class="card bg-base-100 shadow p-6 overflow-x-auto">
+        <table class="table table-zebra">
+            <thead><tr><th>Invitado</th><th>DNI</th><th>Beneficio</th><th>Estado</th></tr></thead>
+            <tbody>
+            <tr th:each="i : ${invitados}">
+                <td th:text="${i.nombreCompleto}"></td>
+                <td th:text="${i.dni}"></td>
+                <td th:text="${i.beneficio} ?: '—'"></td>
+                <td th:text="${i.estado}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

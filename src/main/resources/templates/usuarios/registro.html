@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Registrar usuario</title></head>
+<body>
+<main>
+    <form th:action="@{/usuarios/registro}" th:object="${registro}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4 max-w-md mx-auto">
+        <h1 class="text-2xl font-bold">Registrar usuario</h1>
+        <div th:replace="~{fragments/campos :: campoTexto('nombres', 'Nombres', 'text')}"></div>
+        <div th:replace="~{fragments/campos :: campoTexto('dni', 'DNI', 'text')}"></div>
+        <div th:replace="~{fragments/campos :: campoTexto('correo', 'Correo', 'text')}"></div>
+        <div th:replace="~{fragments/campos :: campoTexto('contrasena', 'Contraseña', 'password')}"></div>
+        <div th:replace="~{fragments/campos :: campoTexto('confirmarContrasena', 'Confirmar contraseña', 'password')}"></div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/login}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Registrar</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

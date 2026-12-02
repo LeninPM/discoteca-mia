@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Liquidaciones</title></head>
+<body>
+<main class="space-y-6">
+    <!-- Registrar Liquidación -->
+    <form th:if="${registro != null}" th:action="@{/campanas/liquidacion}" th:object="${registro}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4">
+        <h1 class="text-2xl font-bold">Registrar liquidación</h1>
+        <div class="grid md:grid-cols-2 gap-4">
+            <div th:replace="~{fragments/campos :: comboId('idEvento', 'Evento', ${eventos})}"></div>
+            <div th:replace="~{fragments/campos :: comboId('idPromotor', 'Promotor', ${promotores})}"></div>
+        </div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Registrar</button>
+        </div>
+    </form>
+
+    <!-- Actualizar Liquidación -->
+    <form th:if="${cambio != null}" th:action="@{/campanas/liquidacion/actualizar}" th:object="${cambio}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4">
+        <h1 class="text-2xl font-bold" th:text="|Actualizar liquidación N.° ${cambio.idLiquidacion}|">Actualizar liquidación</h1>
+        <input type="hidden" th:field="*{idLiquidacion}">
+        <div class="grid md:grid-cols-2 gap-4">
+            <div th:replace="~{fragments/campos :: campoTexto('cantidadIngresos', 'Cantidad de ingresos', 'number')}"></div>
+            <div th:replace="~{fragments/campos :: campoTexto('montoComision', 'Monto de comisión', 'number')}"></div>
+        </div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/campanas/liquidacion}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Actualizar</button>
+        </div>
+    </form>
+
+    <div th:replace="~{campanas/liquidacion-form :: grillaLiquidaciones('/campanas/liquidacion/actualizar')}"></div>
+</main>
+
+<!-- Grilla "Liquidaciones" (también la usa pago-comision.html) -->
+<div th:fragment="grillaLiquidaciones(destino)" class="card bg-base-100 shadow p-6 overflow-x-auto">
+    <h2 class="text-xl font-bold mb-2">Liquidaciones</h2>
+    <table class="table table-zebra">
+        <thead><tr><th>N.°</th><th>Evento</th><th>Promotor</th><th>Ingresos</th><th>Comisión</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${liquidaciones}">
+            <td th:text="${l.idLiquidacion}"></td>
+            <td th:text="${eventos[l.idEvento]}"></td>
+            <td th:text="${promotores[l.idPromotor]}"></td>
+            <td th:text="${l.cantidadIngresos}"></td>
+            <td th:text="|S/ ${l.montoComision}|"></td>
+            <td th:text="${l.estado}"></td>
+            <td><a th:href="@{${destino}(id=${l.idLiquidacion})}" class="btn btn-sm">Seleccionar</a></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

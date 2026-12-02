@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Registrar envío de información del evento</title></head>
+<body>
+<main>
+    <form th:action="@{/eventos/envio}" th:object="${envio}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4">
+        <h1 class="text-2xl font-bold">Registrar envío de información del evento</h1>
+        <div class="grid md:grid-cols-3 gap-4">
+            <div th:replace="~{fragments/campos :: comboId('idEvento', 'Evento', ${eventos})}"></div>
+            <div th:replace="~{fragments/campos :: comboId('promotores', 'Promotores', ${promotoresOpciones})}"></div>
+            <div th:replace="~{fragments/campos :: combo('medioEnvio', 'Medio de envío', ${medios})}"></div>
+        </div>
+        <!-- Área de texto "Mensaje" -->
+        <label class="form-control w-full">
+            <span class="label-text mb-1">Mensaje</span>
+            <textarea th:field="*{mensaje}" rows="4" class="textarea textarea-bordered w-full"
+                      th:classappend="${#fields.hasErrors('mensaje')} ? 'textarea-error'"></textarea>
+            <span class="text-error text-sm" th:if="${#fields.hasErrors('mensaje')}" th:errors="*{mensaje}"></span>
+        </label>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Enviar</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

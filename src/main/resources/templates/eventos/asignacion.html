@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Registrar asignación de promotores</title></head>
+<body>
+<main>
+    <form th:action="@{/eventos/asignacion}" th:object="${asignacion}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4">
+        <h1 class="text-2xl font-bold">Registrar asignación de promotores</h1>
+        <div th:replace="~{fragments/campos :: comboId('idEvento', 'Evento', ${eventos})}"></div>
+
+        <!-- Lista de casillas "Promotores" -->
+        <fieldset>
+            <legend class="label-text mb-1">Promotores</legend>
+            <div class="grid md:grid-cols-3 gap-2">
+                <label th:each="p : ${promotoresOpciones}" class="flex items-center gap-2">
+                    <input type="checkbox" class="checkbox checkbox-sm" th:field="*{idPromotores}" th:value="${p.key}">
+                    <span th:text="${p.value}"></span>
+                </label>
+            </div>
+            <span class="text-error text-sm" th:if="${#fields.hasErrors('idPromotores')}" th:errors="*{idPromotores}"></span>
+        </fieldset>
+
+        <div th:replace="~{fragments/campos :: comboId('idCampana', 'Campaña', ${campanas})}"></div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Registrar</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Órdenes de compra</title></head>
+<body>
+<main class="space-y-6">
+    <form th:action="@{/abastecimiento/ordenes}" th:object="${criterios}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4">
+        <h1 class="text-2xl font-bold">Consultar orden de compra</h1>
+        <div class="grid md:grid-cols-3 gap-4">
+            <div th:replace="~{fragments/campos :: campoTexto('codigo', 'Código', 'text')}"></div>
+            <div th:replace="~{fragments/campos :: campoTexto('fechaInicio', 'Fecha inicio', 'date')}"></div>
+            <div th:replace="~{fragments/campos :: campoTexto('fechaFin', 'Fecha fin', 'date')}"></div>
+        </div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </div>
+    </form>
+
+    <!-- Grilla "Órdenes de compra" -->
+    <div th:if="${resultado != null}" class="card bg-base-100 shadow p-6 overflow-x-auto">
+        <h2 class="text-xl font-bold mb-2">Órdenes de compra</h2>
+        <table class="table table-zebra">
+            <thead><tr><th>Código</th><th>Fecha</th><th>Proveedor</th><th>Total</th><th>Estado</th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${resultado}">
+                <td th:text="${o.codigo}"></td>
+                <td th:text="${#temporals.format(o.fecha, 'dd/MM/yyyy')}"></td>
+                <td th:text="${proveedores[o.idProveedor]}"></td>
+                <td th:text="|S/ ${o.total}|"></td>
+                <td th:text="${o.estado}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

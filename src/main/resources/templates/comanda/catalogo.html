@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Catálogo</title></head>
+<body>
+<main class="space-y-6">
+    <form th:action="@{/comanda/catalogo}" th:object="${criterio}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4">
+        <h1 class="text-2xl font-bold">Catálogo</h1>
+        <div th:replace="~{fragments/campos :: combo('categoria', 'Categoría', ${categorias})}"></div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </div>
+    </form>
+
+    <!-- Grilla "Catálogo" -->
+    <div th:if="${productos != null}" class="card bg-base-100 shadow p-6 overflow-x-auto">
+        <table class="table table-zebra">
+            <thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Disponible</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${productos}">
+                <td th:text="${p.nombre}"></td>
+                <td th:text="${p.categoria}"></td>
+                <td th:text="|S/ ${p.precio}|"></td>
+                <td th:text="${p.stockActual}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

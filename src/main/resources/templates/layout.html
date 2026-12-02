@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!-- Diseño común: se escribe una sola vez. Cada pantalla solo pone su título y su <main>. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:fragment="pagina(titulo, contenido)" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${titulo}">Mia Club Chosica</title>
+    <!-- Tailwind CSS + daisyUI por CDN (sin instalar nada) -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="min-h-screen bg-base-200">
+<div class="navbar bg-neutral text-neutral-content relative z-50">
+    <a class="btn btn-ghost text-xl text-neutral-content" th:href="@{/}">Mia Club Chosica</a>
+    <!-- Menú principal según el rol: cada opción se muestra solo si SesionInterceptor la permite -->
+    <ul class="menu menu-horizontal px-1 flex-1" th:if="${session.usuario != null}">
+        <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/reservas/abono')}"><details>
+            <summary>Reservas</summary>
+            <ul class="bg-base-100 text-base-content rounded-box z-10 w-56 p-2">
+                <li><a th:href="@{/reservas/disponibilidad}">Disponibilidad</a></li>
+                <li><a th:href="@{/reservas/abono}">Registrar abono</a></li>
+                <li><a th:href="@{/reservas/registrar}">Registrar reserva</a></li>
+                <li><a th:href="@{/reservas/estado-mesa}">Estado de mesas</a></li>
+            </ul>
+        </details></li>
+        <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/comanda/formulario')
+                    or @sesionInterceptor.puedeVer(session.usuario, '/comanda/liquidar')}"><details>
+            <summary>Comanda</summary>
+            <ul class="bg-base-100 text-base-content rounded-box z-10 w-56 p-2">
+                <th:block th:if="${@sesionInterceptor.puedeVer(session.usuario, '/comanda/formulario')}">
+                    <li><a th:href="@{/comanda/formulario}">Registrar comanda</a></li>
+                    <li><a th:href="@{/comanda/catalogo}">Catálogo</a></li>
+                </th:block>
+                <th:block th:if="${@sesionInterceptor.puedeVer(session.usuario, '/comanda/liquidar')}">
+                    <li><a th:href="@{/comanda/liquidar}">Actualizar comanda</a></li>
+                    <li><a th:href="@{/comanda/transaccion}">Registrar transacción</a></li>
+                    <li><a th:href="@{/comanda/comprobante}">Registrar comprobante</a></li>
+                </th:block>
+            </ul>
+        </details></li>
+        <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/abastecimiento/ordenes')}"><details>
+            <summary>Abastecimiento</summary>
+            <ul class="bg-base-100 text-base-content rounded-box z-10 w-60 p-2">
+                <th:block th:if="${@sesionInterceptor.puedeVer(session.usuario, '/abastecimiento/stock')}">
+                    <li><a th:href="@{/abastecimiento/stock}">Consultar stock</a></li>
+                    <li><a th:href="@{/abastecimiento/orden}">Registrar orden de compra</a></li>
+                    <li><a th:href="@{/abastecimiento/ingreso-producto}">Ingreso de producto</a></li>
+                    <li><a th:href="@{/abastecimiento/reclamo}">Registrar reclamo</a></li>
+                    <li><a th:href="@{/abastecimiento/movimiento}">Movimiento de almacén</a></li>
+                </th:block>
+                <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/abastecimiento/orden/actualizar')}"><a th:href="@{/abastecimiento/orden/actualizar}">Autorizar órdenes</a></li>
+                <li><a th:href="@{/abastecimiento/ordenes}">Consultar órdenes</a></li>
+            </ul>
+        </details></li>
+        <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/acceso/ingreso')}"><details>
+            <summary>Control de acceso</summary>
+            <ul class="bg-base-100 text-base-content rounded-box z-10 w-56 p-2">
+                <li><a th:href="@{/acceso/ingreso}">Registrar ingreso</a></li>
+                <li><a th:href="@{/acceso/boleto}">Boleto de acceso</a></li>
+                <li><a th:href="@{/acceso/invitados}">Lista de invitados</a></li>
+            </ul>
+        </details></li>
+        <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/eventos/registrar')}"><details>
+            <summary>Eventos</summary>
+            <ul class="bg-base-100 text-base-content rounded-box z-10 w-64 p-2">
+                <li><a th:href="@{/eventos/registrar}">Registrar evento temático</a></li>
+                <li><a th:href="@{/eventos/lista}">Estado de eventos</a></li>
+                <li><a th:href="@{/eventos/presupuesto}">Presupuestos</a></li>
+                <li><a th:href="@{/eventos/asignacion}">Asignar promotores</a></li>
+                <li><a th:href="@{/eventos/promotores}">Lista de promotores</a></li>
+                <li><a th:href="@{/eventos/envio}">Enviar información del evento</a></li>
+            </ul>
+        </details></li>
+        <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/campanas/formulario')
+                    or @sesionInterceptor.puedeVer(session.usuario, '/campanas/padron')
+                    or @sesionInterceptor.puedeVer(session.usuario, '/campanas/pago-comision')}"><details>
+            <summary>Campañas</summary>
+            <ul class="bg-base-100 text-base-content rounded-box z-10 w-64 p-2">
+                <th:block th:if="${@sesionInterceptor.puedeVer(session.usuario, '/campanas/formulario')}">
+                    <li><a th:href="@{/campanas/formulario}">Campañas promocionales</a></li>
+                    <li><a th:href="@{/campanas/registro-acceso}">Registro de acceso</a></li>
+                    <li><a th:href="@{/campanas/comisiones}">Registrar comisiones</a></li>
+                    <li><a th:href="@{/campanas/liquidacion}">Liquidaciones</a></li>
+                </th:block>
+                <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/campanas/padron')}"><a th:href="@{/campanas/padron}">Padrón de invitados</a></li>
+                <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/campanas/pago-comision')}"><a th:href="@{/campanas/pago-comision}">Pago de comisiones</a></li>
+            </ul>
+        </details></li>
+        <li><details>
+            <summary>Seguridad</summary>
+            <ul class="bg-base-100 text-base-content rounded-box z-10 w-56 p-2">
+                <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/usuarios/gestion')}"><a th:href="@{/usuarios/gestion}">Gestionar usuarios</a></li>
+                <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/auditoria/lista')}"><a th:href="@{/auditoria/lista}">Log de auditoría</a></li>
+                <li><a th:href="@{/usuarios/cambiar-contrasena}">Cambiar contraseña</a></li>
+            </ul>
+        </details></li>
+    </ul>
+    <div class="flex items-center gap-3" th:if="${session.usuario != null}">
+        <span th:text="|${session.usuario.nombres} (${session.usuario.rol})|">Usuario (rol)</span>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-sm">Cerrar sesión</button>
+        </form>
+    </div>
+</div>
+<div class="max-w-4xl mx-auto p-6">
+    <div th:replace="~{fragments/campos :: mensajes}"></div>
+    <main th:replace="${contenido}"></main>
+</div>
+</body>
+</html>

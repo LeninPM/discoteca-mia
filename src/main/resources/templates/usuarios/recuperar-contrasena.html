@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Recuperar contraseña</title></head>
+<body>
+<main>
+    <!-- Formulario "Recuperar contraseña" -->
+    <form th:if="${paso == 'recuperar'}" th:action="@{/usuarios/recuperar-contrasena}" th:object="${recuperacion}"
+          method="post" class="card bg-base-100 shadow p-6 space-y-4 max-w-md mx-auto">
+        <h1 class="text-2xl font-bold">Recuperar contraseña</h1>
+        <div th:replace="~{fragments/campos :: campoTexto('correo', 'Correo', 'text')}"></div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/login}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Enviar código</button>
+        </div>
+    </form>
+
+    <!-- Formulario "Verificar código" -->
+    <form th:if="${paso == 'verificar'}" th:action="@{/usuarios/recuperar-contrasena/verificar}" th:object="${recuperacion}"
+          method="post" class="card bg-base-100 shadow p-6 space-y-4 max-w-md mx-auto">
+        <h1 class="text-2xl font-bold">Verificar código</h1>
+        <p class="text-sm">Ingrese el código que se envió a su correo.</p>
+        <div th:replace="~{fragments/campos :: campoTexto('codigo', 'Código', 'text')}"></div>
+        <div th:replace="~{fragments/campos :: campoTexto('nuevaContrasena', 'Nueva contraseña', 'password')}"></div>
+        <div th:replace="~{fragments/campos :: campoTexto('confirmarContrasena', 'Confirmar contraseña', 'password')}"></div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/login}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Restablecer</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

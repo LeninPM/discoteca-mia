@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Cambiar contraseña</title></head>
+<body>
+<main>
+    <form th:action="@{/usuarios/cambiar-contrasena}" th:object="${cambio}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4 max-w-md mx-auto">
+        <h1 class="text-2xl font-bold">Cambiar contraseña</h1>
+        <div th:replace="~{fragments/campos :: campoTexto('contrasenaActual', 'Contraseña actual', 'password')}"></div>
+        <div th:replace="~{fragments/campos :: campoTexto('nuevaContrasena', 'Nueva contraseña', 'password')}"></div>
+        <div th:replace="~{fragments/campos :: campoTexto('confirmarContrasena', 'Confirmar contraseña', 'password')}"></div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Cambiar</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

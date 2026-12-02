@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Registrar ingreso de producto</title></head>
+<body>
+<main class="space-y-6">
+    <!-- Cuadro combinado "Orden de compra": al elegirla se carga su detalle -->
+    <form th:action="@{/abastecimiento/ingreso-producto}" method="get" class="card bg-base-100 shadow p-6 space-y-4">
+        <h1 class="text-2xl font-bold">Registrar ingreso de producto</h1>
+        <label class="form-control w-full">
+            <span class="label-text mb-1">Orden de compra</span>
+            <div class="flex gap-2">
+                <select name="idOrden" class="select select-bordered w-full">
+                    <option value="">Seleccione…</option>
+                    <option th:each="o : ${ordenes}" th:value="${o.key}" th:text="${o.value}"
+                            th:selected="${ingreso.idOrden == o.key}"></option>
+                </select>
+                <button type="submit" class="btn">Ver detalle</button>
+            </div>
+        </label>
+    </form>
+
+    <!-- Grilla "Detalle" con la columna "Recibido" -->
+    <form th:if="${orden != null}" th:action="@{/abastecimiento/ingreso-producto}" th:object="${ingreso}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4">
+        <h2 class="text-xl font-bold" th:text="|Detalle de ${orden.codigo} (${orden.estado})|">Detalle</h2>
+        <input type="hidden" th:field="*{idOrden}">
+        <table class="table table-sm">
+            <thead><tr><th>Producto</th><th>Pedido</th><th class="w-32">Recibido</th></tr></thead>
+            <tbody>
+            <tr th:each="r, i : *{recibidos}">
+                <td>
+                    <input type="hidden" th:field="*{recibidos[__${i.index}__].idProducto}">
+                    <span th:text="${productos[r.idProducto].nombre}"></span>
+                </td>
+                <td th:text="${orden.detalle[i.index].cantidad}"></td>
+                <td><input type="number" th:field="*{recibidos[__${i.index}__].cantidad}" class="input input-bordered input-sm w-full"></td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/abastecimiento/ingreso-producto}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Registrar</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

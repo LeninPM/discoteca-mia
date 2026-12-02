@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Registrar comprobante de pago</title></head>
+<body>
+<main class="space-y-6">
+    <!-- Comprobante registrado, con el botón "Imprimir" -->
+    <div th:if="${comprobante}" class="card bg-base-100 shadow p-6">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="text-sm">Mia Club Chosica</p>
+                <h2 class="text-xl font-bold" th:text="|${comprobante.tipo} ${comprobante.serieNumero}|">Boleta</h2>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="window.print()">Imprimir</button>
+        </div>
+        <dl class="grid grid-cols-2 gap-1 text-sm mt-3">
+            <dt class="font-semibold" th:text="${comprobante.tipo == 'Factura'} ? 'RUC' : 'DNI'">DNI</dt>
+            <dd th:text="${comprobante.documento}"></dd>
+            <dt class="font-semibold">Comanda</dt><dd th:text="${comprobante.idComanda}"></dd>
+            <dt class="font-semibold">Total</dt><dd th:text="|S/ ${comprobante.total}|"></dd>
+            <dt class="font-semibold">Fecha</dt><dd th:text="${#temporals.format(comprobante.fecha, 'dd/MM/yyyy HH:mm')}"></dd>
+        </dl>
+    </div>
+
+    <form th:action="@{/comanda/comprobante}" th:object="${comprobanteForm}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4">
+        <h1 class="text-2xl font-bold">Registrar comprobante de pago</h1>
+        <div class="grid md:grid-cols-3 gap-4">
+            <div th:replace="~{fragments/campos :: comboId('idComanda', 'Comanda', ${comandas})}"></div>
+            <div th:replace="~{fragments/campos :: combo('tipo', 'Boleta/Factura', ${tipos})}"></div>
+            <div th:replace="~{fragments/campos :: campoTexto('documento', 'Documento', 'text')}"></div>
+        </div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Registrar</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

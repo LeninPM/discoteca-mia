@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Actualizar estado de mesa</title></head>
+<body>
+<main class="space-y-6">
+    <div class="card bg-base-100 shadow p-6 overflow-x-auto">
+        <h1 class="text-2xl font-bold mb-4">Actualizar estado de mesa</h1>
+        <!-- Grilla "Mesas" -->
+        <table class="table table-zebra">
+            <thead><tr><th>Código</th><th>Tipo</th><th>Ubicación</th><th>Capacidad</th><th>Estado actual</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="m : ${mesas}" th:classappend="${m.idMesaBox == cambio.idMesaBox} ? 'bg-base-200'">
+                <td th:text="${m.idMesaBox}"></td>
+                <td th:text="${m.tipo}"></td>
+                <td th:text="${m.ubicacion}"></td>
+                <td th:text="${m.capacidad}"></td>
+                <td th:text="${m.estado}"></td>
+                <td><a th:href="@{/reservas/estado-mesa(id=${m.idMesaBox})}" class="btn btn-sm">Seleccionar</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <form th:if="${cambio.idMesaBox != null}" th:action="@{/reservas/estado-mesa}" th:object="${cambio}"
+          method="post" class="card bg-base-100 shadow p-6 space-y-4">
+        <h2 class="text-xl font-bold" th:text="|Box/Mesa ${cambio.idMesaBox}|">Box/Mesa</h2>
+        <input type="hidden" th:field="*{idMesaBox}">
+        <div th:replace="~{fragments/campos :: combo('nuevoEstado', 'Nuevo estado', ${estados})}"></div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/reservas/estado-mesa}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Actualizar</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Registrar ingreso de aforo</title></head>
+<body>
+<main class="space-y-6">
+    <div th:if="${ultimoIngreso}" class="card bg-base-100 shadow p-4 border-l-4 border-success">
+        <p th:text="${ultimoIngreso}"></p>
+    </div>
+
+    <form th:action="@{/acceso/ingreso}" th:object="${ingreso}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4 max-w-lg">
+        <h1 class="text-2xl font-bold">Registrar ingreso de aforo</h1>
+        <div th:replace="~{fragments/campos :: campoTexto('boletoODni', 'Boleto/DNI', 'text')}"></div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Registrar ingreso</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

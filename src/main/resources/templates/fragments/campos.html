@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Controles reutilizables. Si cambia el estilo, se cambia solo aquí. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Mensajes de éxito y de error que vienen del controlador -->
+<div th:fragment="mensajes">
+    <div th:if="${ok}" role="alert" class="alert alert-success mb-4"><span th:text="${ok}"></span></div>
+    <div th:if="${error}" role="alert" class="alert alert-error mb-4"><span th:text="${error}"></span></div>
+</div>
+
+<!-- Campo de texto con su etiqueta y su mensaje de validación -->
+<label th:fragment="campoTexto(campo, etiqueta, tipo)" class="form-control w-full">
+    <span class="label-text mb-1" th:text="${etiqueta}">Etiqueta</span>
+    <input th:type="${tipo}" th:field="*{__${campo}__}" class="input input-bordered w-full"
+           th:classappend="${#fields.hasErrors(campo)} ? 'input-error'">
+    <span class="text-error text-sm" th:if="${#fields.hasErrors(campo)}" th:errors="*{__${campo}__}"></span>
+</label>
+
+<!-- Cuadro combinado con su etiqueta -->
+<label th:fragment="combo(campo, etiqueta, opciones)" class="form-control w-full">
+    <span class="label-text mb-1" th:text="${etiqueta}">Etiqueta</span>
+    <select th:field="*{__${campo}__}" class="select select-bordered w-full"
+            th:classappend="${#fields.hasErrors(campo)} ? 'select-error'">
+        <option value="">Seleccione…</option>
+        <option th:each="o : ${opciones}" th:value="${o}" th:text="${o}"></option>
+    </select>
+    <span class="text-error text-sm" th:if="${#fields.hasErrors(campo)}" th:errors="*{__${campo}__}"></span>
+</label>
+
+<!-- Cuadro combinado que guarda un id y muestra un texto (opciones: mapa id -> texto) -->
+<label th:fragment="comboId(campo, etiqueta, opciones)" class="form-control w-full">
+    <span class="label-text mb-1" th:text="${etiqueta}">Etiqueta</span>
+    <select th:field="*{__${campo}__}" class="select select-bordered w-full"
+            th:classappend="${#fields.hasErrors(campo)} ? 'select-error'">
+        <option value="">Seleccione…</option>
+        <option th:each="o : ${opciones}" th:value="${o.key}" th:text="${o.value}"></option>
+    </select>
+    <span class="text-error text-sm" th:if="${#fields.hasErrors(campo)}" th:errors="*{__${campo}__}"></span>
+</label>
+
+</body>
+</html>

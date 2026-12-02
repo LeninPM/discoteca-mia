@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Consultar stock</title></head>
+<body>
+<main class="space-y-6">
+    <form th:action="@{/abastecimiento/stock}" th:object="${criterios}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4">
+        <h1 class="text-2xl font-bold">Consultar stock</h1>
+        <div class="grid md:grid-cols-2 gap-4">
+            <div th:replace="~{fragments/campos :: campoTexto('producto', 'Producto', 'text')}"></div>
+            <div th:replace="~{fragments/campos :: combo('categoria', 'Categoría', ${categorias})}"></div>
+        </div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </div>
+    </form>
+
+    <!-- Grilla "Productos" -->
+    <div th:if="${productos != null}" class="card bg-base-100 shadow p-6 overflow-x-auto">
+        <table class="table table-zebra">
+            <thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock actual</th><th>Stock mínimo</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${productos}">
+                <td th:text="${p.nombre}"></td>
+                <td th:text="${p.categoria}"></td>
+                <td th:text="|S/ ${p.precio}|"></td>
+                <td th:text="${p.stockActual}"></td>
+                <td th:text="${p.stockMinimo}"></td>
+                <td><span th:if="${p.bajoMinimo()}" class="badge badge-warning">Reponer</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

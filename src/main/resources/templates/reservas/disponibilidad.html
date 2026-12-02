@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Disponibilidad de boxes y mesas</title></head>
+<body>
+<main class="space-y-6">
+    <form th:action="@{/reservas/disponibilidad}" th:object="${criterio}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4">
+        <h1 class="text-2xl font-bold">Disponibilidad de boxes y mesas</h1>
+        <div th:replace="~{fragments/campos :: comboId('idEvento', 'Evento', ${eventos})}"></div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </div>
+    </form>
+
+    <!-- Grilla "Disponibles" -->
+    <div th:if="${disponibles != null}" class="card bg-base-100 shadow p-6 overflow-x-auto">
+        <h2 class="text-xl font-bold mb-2">Disponibles</h2>
+        <table class="table table-zebra">
+            <thead><tr><th>Código</th><th>Tipo</th><th>Ubicación</th><th>Capacidad</th><th>Estado</th></tr></thead>
+            <tbody>
+            <tr th:each="m : ${disponibles}">
+                <td th:text="${m.idMesaBox}"></td>
+                <td th:text="${m.tipo}"></td>
+                <td th:text="${m.ubicacion}"></td>
+                <td th:text="${m.capacidad}"></td>
+                <td th:text="${m.estado}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

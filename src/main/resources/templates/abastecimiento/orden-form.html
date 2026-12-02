@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Orden de compra</title></head>
+<body>
+<main class="space-y-6">
+    <!-- Registrar Orden de Compra -->
+    <form th:if="${registro != null}" th:action="@{/abastecimiento/orden}" th:object="${registro}" method="post"
+          class="card bg-base-100 shadow p-6 space-y-4">
+        <h1 class="text-2xl font-bold">Registrar orden de compra</h1>
+        <div th:replace="~{fragments/campos :: comboId('idProveedor', 'Proveedor', ${proveedores})}"></div>
+        <!-- Grilla "Detalle de compra": se pide solo lo que tenga cantidad -->
+        <div class="overflow-x-auto">
+            <span class="label-text">Detalle de compra</span>
+            <table class="table table-sm">
+                <thead><tr><th>Producto</th><th>Stock actual</th><th>Stock mínimo</th><th class="w-32">Cantidad</th></tr></thead>
+                <tbody>
+                <tr th:each="l, i : *{lineas}" th:with="p=${productos[l.idProducto]}">
+                    <td>
+                        <input type="hidden" th:field="*{lineas[__${i.index}__].idProducto}">
+                        <span th:text="${p.nombre}"></span>
+                        <span th:if="${p.bajoMinimo()}" class="badge badge-warning badge-sm">Reponer</span>
+                    </td>
+                    <td th:text="${p.stockActual}"></td>
+                    <td th:text="${p.stockMinimo}"></td>
+                    <td><input type="number" th:field="*{lineas[__${i.index}__].cantidad}" class="input input-bordered input-sm w-full"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Registrar</button>
+        </div>
+    </form>
+
+    <!-- Actualizar Orden de Compra: grilla "Órdenes pendientes" -->
+    <th:block th:if="${cambio != null}">
+        <div class="card bg-base-100 shadow p-6 overflow-x-auto">
+            <h1 class="text-2xl font-bold mb-4">Órdenes pendientes</h1>
+            <table class="table table-zebra">
+                <thead><tr><th>Código</th><th>Fecha</th><th>Proveedor</th><th>Detalle</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="o : ${ordenes}" th:classappend="${o.idOrden == cambio.idOrden} ? 'bg-base-200'">
+                    <td th:text="${o.codigo}"></td>
+                    <td th:text="${#temporals.format(o.fecha, 'dd/MM/yyyy')}"></td>
+                    <td th:text="${proveedores[o.idProveedor]}"></td>
+                    <td><span th:each="l : ${o.detalle}" class="block text-sm"
+                              th:text="|${l.cantidad} x ${productos[l.idProducto].nombre}|"></span></td>
+                    <td th:text="|S/ ${o.total}|"></td>
+                    <td th:text="${o.estado}"></td>
+                    <td><a th:if="${o.estado == 'Pendiente'}" th:href="@{/abastecimiento/orden/actualizar(id=${o.idOrden})}"
+                           class="btn btn-sm">Seleccionar</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <form th:if="${cambio.idOrden != null}" th:action="@{/abastecimiento/orden/actualizar}" th:object="${cambio}"
+              method="post" class="card bg-base-100 shadow p-6 space-y-4">
+            <h2 class="text-xl font-bold" th:text="|Orden N.° ${cambio.idOrden}|">Orden</h2>
+            <input type="hidden" th:field="*{idOrden}">
+            <div th:replace="~{fragments/campos :: combo('estado', 'Estado', ${estados})}"></div>
+            <div class="flex gap-2 justify-end">
+                <a th:href="@{/abastecimiento/orden/actualizar}" class="btn">Cancelar</a>
+                <button type="submit" class="btn btn-primary">Actualizar</button>
+            </div>
+        </form>
+    </th:block>
+</main>
+</body>
+</html>
