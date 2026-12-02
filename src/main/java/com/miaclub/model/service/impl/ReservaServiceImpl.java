@@ -72,7 +72,7 @@ public class ReservaServiceImpl implements IReservaService {
     public void registrarReserva(RegistrarReservaDTO dto, String usuario) {
         EventoTematico evento = eventoRepository.findById(dto.getIdEvento())
                 .orElseThrow(() -> new ReglaNegocioException("Complete los datos del cliente"));
-        MesaBox mesa = mesaRepository.findById(dto.getIdMesaBox())
+        MesaBox mesa = mesaRepository.buscarParaReservar(dto.getIdMesaBox())   // con bloqueo optimista (evita doble reserva)
                 .orElseThrow(() -> new ReglaNegocioException("Complete los datos del cliente"));
         if (dto.getNumeroPersonas() > mesa.getCapacidad()) {
             throw new ReglaNegocioException("La capacidad del box o mesa fue superada");

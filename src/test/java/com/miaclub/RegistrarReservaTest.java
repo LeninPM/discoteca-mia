@@ -108,4 +108,26 @@ class RegistrarReservaTest {
         mvc.perform(reserva(2, otroAbono.getIdComprobante()))
                 .andExpect(flash().attribute("error", "Box o mesa no disponible"));
     }
+
+    @Test
+    void cadaReservaSubeLaVersionDeLaMesaAunqueYaEsteReservada() throws Exception {
+        mesa.setEstado("Reservada");                // ya reservada para otro evento: su estado no cambiará
+        mesa = mesas.save(mesa);
+        long antes = mesa.getVersion();
+        mvc.perform(reserva(4, abono.getIdComprobante())).andExpect(flash().attributeExists("ok"));
+        // si no subiera, dos reservas simultáneas de esta mesa no chocarían entre sí
+        assertThat(mesas.findById(mesa.getIdMesaBox()).orElseThrow().getVersion()).isGreaterThan(antes);
+    }
+
+    @Test
+    void elMismoAbonoNoSeEnlazaADosReservasSimultaneas() {
+        ComprobanteAdelanto reserva1 = abonos.findById(abono.getIdComprobante()).orElseThrow();   // las dos lo ven libre
+        ComprobanteAdelanto reserva2 = abonos.findById(abono.getIdComprobante()).orElseThrow();
+        reserva1.setIdReserva(100L);
+        abonos.save(reserva1);
+        reserva2.setIdReserva(200L);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> abonos.save(reserva2))
+                .isInstanceOf(org.springframework.orm.ObjectOptimisticLockingFailureException.class);
+        assertThat(abonos.findById(abono.getIdComprobante()).orElseThrow().getIdReserva()).isEqualTo(100L);
+    }
 }

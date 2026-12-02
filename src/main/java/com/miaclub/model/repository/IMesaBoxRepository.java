@@ -11,6 +11,15 @@ public interface IMesaBoxRepository extends JpaRepository<MesaBox, Long> {
 
     List<MesaBox> findAllByOrderByIdMesaBoxAsc();
 
+    /**
+     * Registrar Reserva: carga la mesa y obliga a subir su versión al terminar, aunque su estado no cambie
+     * (por ejemplo, si ya estaba "Reservada" para otro evento). Así, si dos reservas de la misma mesa llegan
+     * a la vez, la segunda falla con un conflicto de versión en lugar de crear una doble reserva.
+     */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.OPTIMISTIC_FORCE_INCREMENT)
+    @Query("select m from MesaBox m where m.idMesaBox = :idMesaBox")
+    java.util.Optional<MesaBox> buscarParaReservar(@Param("idMesaBox") Long idMesaBox);
+
     /** [verificar] Libre para un evento = no tiene reserva vigente en ese evento y no está en mantenimiento. */
     @Query("""
             select m from MesaBox m

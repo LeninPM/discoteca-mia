@@ -33,6 +33,10 @@ public class MesaBox {
     private Integer capacidad;
     private String estado;
 
+    /** Bloqueo optimista: dos reservas simultáneas de la misma mesa no pueden pasar las dos (ver IMesaBoxRepository). */
+    @Version
+    private long version;
+
     /** Texto del cuadro combinado "Box/Mesa". */
     public String getDescripcion() {
         return tipo + " " + idMesaBox + " - " + ubicacion + " (" + capacidad + " personas)";

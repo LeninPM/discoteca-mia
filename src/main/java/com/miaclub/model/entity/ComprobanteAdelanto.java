@@ -25,4 +25,8 @@ public class ComprobanteAdelanto implements java.io.Serializable {   // viaja en
     /** Lo devuelve la entidad financiera (vacío en efectivo). */
     private String numeroOperacion;
     private LocalDateTime fecha;
+
+    /** Bloqueo optimista: el mismo abono no puede quedar enlazado a dos reservas hechas al mismo tiempo. */
+    @Version
+    private long version;
 }
