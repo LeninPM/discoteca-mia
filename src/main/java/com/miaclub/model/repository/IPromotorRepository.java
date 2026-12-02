@@ -13,8 +13,15 @@ public interface IPromotorRepository extends JpaRepository<Promotor, Long> {
 
     boolean existsByIdUsuario(Long idUsuario);
 
-    /** Promotor de la sesión (Registrar Padrón de Invitados). */
     java.util.Optional<Promotor> findByIdUsuario(Long idUsuario);
+
+    /**
+     * Registrar Padrón de Invitados: el promotor de la sesión, obligando a subir su versión al terminar.
+     * Así, si dos invitados se registran a la vez cuando queda un cupo, el segundo falla en vez de superarlo.
+     */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.OPTIMISTIC_FORCE_INCREMENT)
+    @Query("select p from Promotor p where p.idUsuario = :idUsuario")
+    java.util.Optional<Promotor> buscarParaPadron(@Param("idUsuario") Long idUsuario);
 
     /** Consultar Lista de Promotores: los asignados al evento, filtrados por nombre (vacío = todos). */
     @Query("""

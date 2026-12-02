@@ -8,7 +8,8 @@ import java.time.LocalDateTime;
 
 /** Reclamo al proveedor por una orden de compra (clase Reclamo del diagrama de clases). */
 @Entity
-@Table(name = "tblReclamo")
+@Table(name = "tblReclamo",   // restricción con nombre: así Hibernate también la agrega a una tabla que ya existe
+        uniqueConstraints = @UniqueConstraint(name = "uk_reclamo_orden", columnNames = "idOrden"))
 @Getter
 @Setter
 public class Reclamo {
@@ -21,6 +22,7 @@ public class Reclamo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idReclamo;
 
+    /** Único (restricción uk_reclamo_orden): un solo reclamo por orden, aunque dos se registren a la vez. */
     private Long idOrden;
     private String tipo;
     @Column(length = 1000)

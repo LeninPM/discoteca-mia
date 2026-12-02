@@ -2,6 +2,7 @@ package com.miaclub.controller;
 
 import com.miaclub.model.exception.ReglaNegocioException;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -23,10 +24,11 @@ public class ManejadorErrores {
     }
 
     /**
-     * Dos usuarios guardaron la misma fila a la vez (por ejemplo, doble clic en "Registrar" al cobrar una comanda).
-     * La segunda operación se deshace por completo (rollback) gracias al @Version de la entidad.
+     * Dos usuarios guardaron lo mismo a la vez (por ejemplo, doble clic en "Registrar" al cobrar una comanda).
+     * La segunda operación se deshace por completo (rollback): por el @Version de la entidad o porque
+     * chocó con una restricción única de la base (un reclamo por orden, un DNI por evento en el padrón).
      */
-    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    @ExceptionHandler({ObjectOptimisticLockingFailureException.class, DataIntegrityViolationException.class})
     public String cambioSimultaneo(HttpServletRequest request) {
         return volver(request, CAMBIO_SIMULTANEO);
     }

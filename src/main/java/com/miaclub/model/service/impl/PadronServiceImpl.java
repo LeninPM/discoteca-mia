@@ -56,7 +56,7 @@ public class PadronServiceImpl implements IPadronService {
     @Override
     @Transactional
     public void registrarInvitado(RegistrarPadronDeInvitadosDTO dto, Long idUsuario, String usuario) {
-        Promotor promotor = promotorRepository.findByIdUsuario(idUsuario)
+        Promotor promotor = promotorRepository.buscarParaPadron(idUsuario)   // con bloqueo optimista (cupo)
                 .orElseThrow(() -> new ReglaNegocioException("Su usuario no está registrado como promotor"));   // [verificar]
         if (!dto.getDni().trim().matches("\\d{8}")) {
             throw new ReglaNegocioException("El DNI debe tener 8 dígitos");

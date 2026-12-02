@@ -35,4 +35,8 @@ public class LiquidacionComision {
     private String metodoPago;
     private String numeroOperacion;
     private String estado;
+
+    /** Bloqueo optimista: la misma comisión no se puede liquidar ni pagar dos veces a la vez (doble clic). */
+    @Version
+    private long version;
 }

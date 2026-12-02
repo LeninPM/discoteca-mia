@@ -25,4 +25,8 @@ public class Promotor {
     private String nombres;
     private String redSocial;
     private BigDecimal porcentajeComision;
+
+    /** Bloqueo optimista: dos registros simultáneos en su padrón no pueden pasar los dos el cupo (ver IPromotorRepository). */
+    @Version
+    private long version;
 }

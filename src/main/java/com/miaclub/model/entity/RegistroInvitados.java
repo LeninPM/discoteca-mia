@@ -9,7 +9,8 @@ import java.time.LocalDateTime;
 
 /** Invitado del padrón de un promotor para un evento (clase RegistroInvitados del diagrama de clases). */
 @Entity
-@Table(name = "tblRegistroInvitados")
+@Table(name = "tblRegistroInvitados",   // un DNI una sola vez por evento, aunque dos registros lleguen a la vez
+        uniqueConstraints = @UniqueConstraint(name = "uk_invitado_evento_dni", columnNames = {"idEvento", "dni"}))
 @Getter
 @Setter
 public class RegistroInvitados {

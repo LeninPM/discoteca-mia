@@ -85,6 +85,13 @@ Lee también `AGENTS.md` (reglas de código) y `README.md` (cómo ejecutar y rec
   - `@Version` en `MesaBox` y `ComprobanteAdelanto`.
   - Registrar Reserva carga la mesa con `IMesaBoxRepository.buscarParaReservar` (`OPTIMISTIC_FORCE_INCREMENT`), así la versión sube aunque el estado no cambie. Dos reservas simultáneas de la misma mesa o del mismo abono ya no pasan las dos; la segunda muestra el mensaje de cambio simultáneo de `ManejadorErrores`.
   - `mvn test` da 178/178. Probado en MySQL: columnas agregadas solas y reserva de la mesa 3 para un segundo evento (versión de 0 a 1).
+- **Revisión de Codex a Abastecimiento y Campañas (02/12):** 12 hallazgos; 6 eran reales y todos de concurrencia. Se corrigió:
+  - `@Version` en `OrdenCompra`, para que la orden no se reciba dos veces (stock sumado doble) ni se autorice y rechace a la vez.
+  - `@Version` en `LiquidacionComision`, para que no haya pago ni liquidación doble.
+  - `@Version` en `Promotor`, y el padrón carga al promotor con `IPromotorRepository.buscarParaPadron` (`OPTIMISTIC_FORCE_INCREMENT`), para que el cupo no se supere con registros simultáneos.
+  - Restricciones únicas con nombre: `uk_reclamo_orden` (un reclamo por orden) y `uk_invitado_evento_dni` (un DNI por evento). `ManejadorErrores` también convierte `DataIntegrityViolationException` en el mensaje de cambio simultáneo.
+  - **Ojo:** con `ddl-auto=update`, Hibernate **no** agrega `@Column(unique = true)` a una columna que ya existe; hay que usar `@Table(uniqueConstraints = @UniqueConstraint(name = ...))`.
+  - `mvn test` da 183/183, y en MySQL se probó una segunda recepción y un segundo reclamo, ambos rechazados.
 - **Git:** repositorio local creado el 02/12 en la rama `main`, con primer commit `d67816d` y sin remoto. `.gitignore` deja fuera los .docx y .zip (documentos del grupo, 35 MB) y `target/`. `.gitattributes` fija `mvnw` en LF. Hacer commit al terminar cada cambio; no hacer push sin que el usuario lo pida.
 - **Los 7 módulos y los 40 CUS están hechos.** Lo siguiente es revisar con el grupo los [verificar] de cada módulo (esta sección), comparar las entidades con el script SQL del grupo (pendiente 2) y probar con MySQL. La referencia de los 40 DAS se saca con el script de la sección Fuentes.
 - Fuera de los diagramas (se agregaron por necesidad): `SesionInterceptor`, `UsuarioInicial` (primer usuario con `ADMIN_PASSWORD`, o una clave generada que se muestra en consola; con `miaclub.usuarios-demo=true`, uno por rol), `POST /logout` y `GET /` en AutenticacionController, y la columna `rol` en tblUsuario.

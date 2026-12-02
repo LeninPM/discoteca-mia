@@ -31,6 +31,10 @@ public class OrdenCompra {
     private String estado;
     private LocalDate fechaAutorizacion;
 
+    /** Bloqueo optimista: la orden no se puede recibir dos veces (stock sumado doble) ni atender dos veces a la vez. */
+    @Version
+    private long version;
+
     /** [verificar] La tabla de detalle no está en el modelo; se necesita para comparar lo pedido con lo recibido. */
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "tblDetalleOrdenCompra", joinColumns = @JoinColumn(name = "idOrden"))
