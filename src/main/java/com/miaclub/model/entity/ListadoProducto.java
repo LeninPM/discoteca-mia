@@ -23,6 +23,10 @@ public class ListadoProducto {
     private Integer stockActual;
     private Integer stockMinimo;
 
+    /** Bloqueo optimista: si dos usuarios descuentan stock a la vez, el segundo falla en vez de dejar stock negativo. */
+    @Version
+    private long version;
+
     /** ¿El stock está por debajo del mínimo? */
     public boolean bajoMinimo() {
         return stockActual < stockMinimo;

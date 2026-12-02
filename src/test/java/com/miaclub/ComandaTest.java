@@ -240,9 +240,42 @@ class ComandaTest {
         @Test
         void registraYLiquidaLaComanda() throws Exception {
             ComandaPedido c = comanda(ComandaPedido.PENDIENTE);
-            mvc.perform(pagar(c, "Efectivo", "50")).andExpect(flash().attribute("ok", "Transacción registrada correctamente"));
-            assertThat(transacciones.findAll().getFirst().getMonto()).isEqualByComparingTo("50");
+            mvc.perform(pagar(c, "Efectivo", "50"))
+                    .andExpect(flash().attribute("ok", "Transacción registrada correctamente"))
+                    .andExpect(flash().attribute("detalle", containsString("vuelto S/ 26.00")));
+            assertThat(transacciones.findAll().getFirst().getMonto()).isEqualByComparingTo("24.00");   // se guarda lo cobrado
             assertThat(comandas.findById(c.getIdComanda()).orElseThrow().getEstado()).isEqualTo(ComandaPedido.LIQUIDADA);
+            // un segundo clic ya no cobra otra vez
+            mvc.perform(pagar(c, "Efectivo", "50")).andExpect(flash().attribute("error", "La comanda ya fue liquidada"));
+            assertThat(transacciones.count()).isEqualTo(1);
+        }
+    }
+
+    @Nested
+    class CambiosSimultaneos {
+
+        @Test
+        void elSegundoCobroDeLaMismaComandaFalla() {
+            ComandaPedido c = comanda(ComandaPedido.PENDIENTE);
+            ComandaPedido cajero1 = comandas.findById(c.getIdComanda()).orElseThrow();   // los dos leen "Pendiente"
+            ComandaPedido cajero2 = comandas.findById(c.getIdComanda()).orElseThrow();
+            cajero1.setEstado(ComandaPedido.LIQUIDADA);
+            comandas.save(cajero1);                                                       // el primero cobra
+            cajero2.setEstado(ComandaPedido.LIQUIDADA);
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> comandas.save(cajero2))   // el segundo no puede
+                    .isInstanceOf(org.springframework.orm.ObjectOptimisticLockingFailureException.class);
+        }
+
+        @Test
+        void elStockNoSePisaEntreDosVentas() {
+            ListadoProducto venta1 = productos.findById(cerveza.getIdProducto()).orElseThrow();
+            ListadoProducto venta2 = productos.findById(cerveza.getIdProducto()).orElseThrow();
+            venta1.setStockActual(venta1.getStockActual() - 8);
+            productos.save(venta1);
+            venta2.setStockActual(venta2.getStockActual() - 8);
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> productos.save(venta2))
+                    .isInstanceOf(org.springframework.orm.ObjectOptimisticLockingFailureException.class);
+            assertThat(productos.findById(cerveza.getIdProducto()).orElseThrow().getStockActual()).isEqualTo(2);
         }
     }
 

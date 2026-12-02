@@ -36,7 +36,10 @@ public class TransaccionPagoController {
         }
         TransaccionPago transaccion = transaccionService.registrarTransaccion(dto, usuario.getCorreo());
         redirect.addFlashAttribute("ok", "Transacción registrada correctamente");
+        java.math.BigDecimal vuelto = dto.getMonto().subtract(transaccion.getMonto());
         redirect.addFlashAttribute("detalle", "Comanda N.° " + transaccion.getIdComanda() + " - " + transaccion.getMedioPago()
+                + " - cobrado S/ " + transaccion.getMonto()
+                + (vuelto.signum() > 0 ? " - vuelto S/ " + vuelto : "")
                 + (transaccion.getCodigoAutorizacion() == null ? "" : ", autorización " + transaccion.getCodigoAutorizacion()));
         return "redirect:/comanda/transaccion";
     }

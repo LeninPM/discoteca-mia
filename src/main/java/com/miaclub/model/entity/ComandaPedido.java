@@ -28,6 +28,10 @@ public class ComandaPedido {
     private BigDecimal total;
     private String estado;
 
+    /** Bloqueo optimista: si la comanda se cobra dos veces a la vez (doble clic, dos cajeros), el segundo cobro falla. */
+    @Version
+    private long version;
+
     /** [verificar] La tabla de detalle no está en el modelo; guarda los productos del pedido. */
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "tblDetalleComanda", joinColumns = @JoinColumn(name = "idComanda"))

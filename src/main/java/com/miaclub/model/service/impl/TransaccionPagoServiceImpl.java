@@ -58,8 +58,12 @@ public class TransaccionPagoServiceImpl implements ITransaccionPagoService {
     public TransaccionPago registrarTransaccion(RegistrarTransaccionDTO dto, String usuario) {
         MetodoPagoStrategy metodo = metodosPago.get(dto.getMetodoPago());
         ComandaPedido comanda = comandaRepository.findById(dto.getIdComanda()).orElse(null);
-        if (metodo == null || comanda == null || !ComandaPedido.PENDIENTE.equals(comanda.getEstado())) {
+        if (metodo == null || comanda == null) {
             throw new ReglaNegocioException("Complete todos los campos");
+        }
+        if (!ComandaPedido.PENDIENTE.equals(comanda.getEstado())) {
+            // [verificar] No está en este DAS; mensaje tomado de Actualizar Comanda (por ejemplo, tras un doble clic)
+            throw new ReglaNegocioException("La comanda ya fue liquidada");
         }
         if (dto.getMonto().compareTo(comanda.getTotal()) < 0) {
             throw new ReglaNegocioException("El monto es insuficiente");   // ¿El monto cubre el total de la comanda? -> no
@@ -70,8 +74,9 @@ public class TransaccionPagoServiceImpl implements ITransaccionPagoService {
             case SIN_RESPUESTA -> throw new ReglaNegocioException("No hay respuesta de la entidad financiera");
             case AUTORIZADA -> { }
         }
+        // Se registra lo que se cobró (el total que autorizó la entidad), no lo entregado; la diferencia es el vuelto
         TransaccionPago transaccion = transaccionRepository.save(
-                mapper.aEntidad(comanda.getIdComanda(), dto.getMetodoPago(), dto.getMonto(), resultado));   // Registrar transacción
+                mapper.aEntidad(comanda.getIdComanda(), dto.getMetodoPago(), comanda.getTotal(), resultado));   // Registrar transacción
         comanda.setEstado(ComandaPedido.LIQUIDADA);   // [verificar] no está en el DAS: evita cobrar dos veces la comanda
         eventos.publishEvent(new OperacionRealizadaEvent("Registrar Transacción", usuario,
                 comanda.getDescripcion() + " - " + resultado.detalle()));

@@ -20,7 +20,7 @@ public class TransaccionPago {
 
     private Long idComanda;
     private String medioPago;
-    /** Monto entregado (puede ser mayor que el total: vuelto). */
+    /** Monto cobrado = total de la comanda autorizado por la entidad (el vuelto no se guarda). */
     private BigDecimal monto;
     private String codigoAutorizacion;
     private String estado;
