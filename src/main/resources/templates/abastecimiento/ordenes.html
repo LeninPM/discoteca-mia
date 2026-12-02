@@ -28,7 +28,7 @@
                 <td th:text="${#temporals.format(o.fecha, 'dd/MM/yyyy')}"></td>
                 <td th:text="${proveedores[o.idProveedor]}"></td>
                 <td th:text="|S/ ${o.total}|"></td>
-                <td th:text="${o.estado}"></td>
+                <td><span th:replace="~{fragments/campos :: estado(${o.estado})}"></span></td>
             </tr>
             </tbody>
         </table>

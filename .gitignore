@@ -12,3 +12,6 @@ target/
 # Para versionar el modelo RSA, borrar la línea de *.zip (o agregar: !ProyectoDiscotecaMia_v6.zip).
 *.docx
 *.zip
+
+# Capturas del Instagram del local (referencia de diseño): tienen fotos de personas y el repositorio es público
+diseno/referencias-instagram/

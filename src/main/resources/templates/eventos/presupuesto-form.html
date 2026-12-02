@@ -41,7 +41,7 @@
                 <td th:text="${p.idPresupuesto}"></td>
                 <td th:text="${eventos[p.idEvento]}"></td>
                 <td th:text="|S/ ${p.montoTotal}|"></td>
-                <td th:text="${p.estado}"></td>
+                <td><span th:replace="~{fragments/campos :: estado(${p.estado})}"></span></td>
                 <td><a th:href="@{/eventos/presupuesto/actualizar(id=${p.idPresupuesto})}" class="btn btn-sm">Seleccionar</a></td>
             </tr>
             </tbody>

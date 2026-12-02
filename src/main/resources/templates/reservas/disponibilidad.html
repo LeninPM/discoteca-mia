@@ -24,7 +24,7 @@
                 <td th:text="${m.tipo}"></td>
                 <td th:text="${m.ubicacion}"></td>
                 <td th:text="${m.capacidad}"></td>
-                <td th:text="${m.estado}"></td>
+                <td><span th:replace="~{fragments/campos :: estado(${m.estado})}"></span></td>
             </tr>
             </tbody>
         </table>

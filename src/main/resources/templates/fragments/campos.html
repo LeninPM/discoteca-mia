@@ -5,9 +5,27 @@
 
 <!-- Mensajes de éxito y de error que vienen del controlador -->
 <div th:fragment="mensajes">
-    <div th:if="${ok}" role="alert" class="alert alert-success mb-4"><span th:text="${ok}"></span></div>
-    <div th:if="${error}" role="alert" class="alert alert-error mb-4"><span th:text="${error}"></span></div>
+    <div th:if="${ok}" role="alert" class="alert alert-success mb-6">
+        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span th:text="${ok}"></span></div>
+    <div th:if="${error}" role="alert" class="alert alert-error mb-6">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span><span th:text="${error}"></span></div>
 </div>
+
+<!-- Cabecera de un módulo en la barra lateral (ícono de Material Symbols y nombre) -->
+<summary th:fragment="modulo(icono, nombre)"
+         class="flex items-center justify-between gap-2 px-2 py-2.5 rounded-lg cursor-pointer text-[#ADABAA] hover:text-white hover:bg-[#1C1B1B] font-semibold">
+    <span class="flex items-center gap-2">
+        <span class="material-symbols-outlined" aria-hidden="true" th:text="${icono}">apps</span>
+        <span th:text="${nombre}">Módulo</span>
+    </span>
+    <span class="material-symbols-outlined chevron" aria-hidden="true">expand_more</span>
+</summary>
+
+<!-- Insignia de estado (verde: listo o disponible; amarillo: pendiente; rojo: no disponible o anulado) -->
+<span th:fragment="estado(texto)" class="badge badge-sm whitespace-nowrap" th:text="${texto}"
+      th:classappend="${ {'Disponible','Libre','Activo','Vigente','Publicado','Autorizada','Recibida','Pagada','Liquidada','Ingresó','Confirmada','Activa'}.contains(texto)} ? 'badge-success'
+                    : (${ {'Ocupada','Ocupado','Cancelado','Cancelada','Anulada','Anulado','Rechazada','Suspendido','Utilizado'}.contains(texto)} ? 'badge-error'
+                    : (${ {'Reservada','Pendiente','Por liquidar','Programado','Registrada','Registrado'}.contains(texto)} ? 'badge-warning' : 'badge-neutral'))">Estado</span>
 
 <!-- Campo de texto con su etiqueta y su mensaje de validación -->
 <label th:fragment="campoTexto(campo, etiqueta, tipo)" class="form-control w-full">

@@ -13,7 +13,7 @@
                 <td th:text="${o.codigo}"></td>
                 <td th:text="${#temporals.format(o.fecha, 'dd/MM/yyyy')}"></td>
                 <td th:text="${proveedores[o.idProveedor]}"></td>
-                <td th:text="${o.estado}"></td>
+                <td><span th:replace="~{fragments/campos :: estado(${o.estado})}"></span></td>
                 <td><a th:href="@{/abastecimiento/reclamo(idOrden=${o.idOrden})}" class="btn btn-sm">Seleccionar</a></td>
             </tr>
             </tbody>

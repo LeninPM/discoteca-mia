@@ -15,7 +15,7 @@
                     <td th:text="${u.nombres}"></td>
                     <td th:text="${u.dni}"></td>
                     <td th:text="${u.rol} ?: 'Sin rol'"></td>
-                    <td th:text="${u.estado}"></td>
+                    <td><span th:replace="~{fragments/campos :: estado(${u.estado})}"></span></td>
                     <td><a th:href="@{/usuarios/gestion(id=${u.idUsuario})}" class="btn btn-sm">Seleccionar</a></td>
                 </tr>
                 </tbody>

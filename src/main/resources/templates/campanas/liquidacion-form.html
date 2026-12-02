@@ -47,7 +47,7 @@
             <td th:text="${promotores[l.idPromotor]}"></td>
             <td th:text="${l.cantidadIngresos}"></td>
             <td th:text="|S/ ${l.montoComision}|"></td>
-            <td th:text="${l.estado}"></td>
+            <td><span th:replace="~{fragments/campos :: estado(${l.estado})}"></span></td>
             <td><a th:href="@{${destino}(id=${l.idLiquidacion})}" class="btn btn-sm">Seleccionar</a></td>
         </tr>
         </tbody>

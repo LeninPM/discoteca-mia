@@ -14,7 +14,7 @@
                 <td th:text="${m.tipo}"></td>
                 <td th:text="${m.ubicacion}"></td>
                 <td th:text="${m.capacidad}"></td>
-                <td th:text="${m.estado}"></td>
+                <td><span th:replace="~{fragments/campos :: estado(${m.estado})}"></span></td>
                 <td><a th:href="@{/reservas/estado-mesa(id=${m.idMesaBox})}" class="btn btn-sm">Seleccionar</a></td>
             </tr>
             </tbody>

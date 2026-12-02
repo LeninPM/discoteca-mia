@@ -14,7 +14,7 @@
                 <td th:text="${e.tematica}"></td>
                 <td th:text="${#temporals.format(e.fecha, 'dd/MM/yyyy')}"></td>
                 <td th:text="|S/ ${e.precioEntrada}|"></td>
-                <td th:text="${e.estado}"></td>
+                <td><span th:replace="~{fragments/campos :: estado(${e.estado})}"></span></td>
                 <td><a th:href="@{/eventos/lista(id=${e.idEvento})}" class="btn btn-sm">Seleccionar</a></td>
             </tr>
             </tbody>

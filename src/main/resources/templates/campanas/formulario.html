@@ -51,7 +51,7 @@
                 <td th:text="${#temporals.format(c.fechaFin, 'dd/MM/yyyy')}"></td>
                 <td th:text="|${c.descuento} %|"></td>
                 <td th:text="|S/ ${c.comisionPorPromotor}|"></td>
-                <td th:text="${c.estaFinalizada()} ? 'Finalizada' : ${c.estado}"></td>
+                <td><span th:replace="~{fragments/campos :: estado(${c.estaFinalizada() ? 'Finalizada' : c.estado})}"></span></td>
                 <td><a th:href="@{/campanas/formulario/actualizar(id=${c.idCampana})}" class="btn btn-sm">Seleccionar</a></td>
             </tr>
             </tbody>

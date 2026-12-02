@@ -15,7 +15,7 @@
                 <td><span th:each="l : ${c.detalle}" class="block text-sm"
                           th:text="|${l.cantidad} x ${productos[l.idProducto].nombre}|"></span></td>
                 <td th:text="|S/ ${c.total}|"></td>
-                <td th:text="${c.estado}"></td>
+                <td><span th:replace="~{fragments/campos :: estado(${c.estado})}"></span></td>
                 <td><a th:if="${c.estado == 'Pendiente'}" th:href="@{/comanda/liquidar(id=${c.idComanda})}" class="btn btn-sm">Seleccionar</a></td>
             </tr>
             </tbody>

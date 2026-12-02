@@ -86,7 +86,8 @@ public class SesionInterceptor implements HandlerInterceptor, WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(this).excludePathPatterns("/login", "/error", "/usuarios/registro",
-                "/usuarios/recuperar-contrasena", "/usuarios/recuperar-contrasena/verificar");
+                "/usuarios/recuperar-contrasena", "/usuarios/recuperar-contrasena/verificar",
+                "/img/**");   // logo del layout (también en el login, sin sesión)
     }
 
     @Override
