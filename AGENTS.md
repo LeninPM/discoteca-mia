@@ -3,6 +3,13 @@
 Proyecto universitario (curso Diseño y Arquitectura de Software, UTP): sistema web de la discoteca Mia Club Chosica.
 Responde y comenta en español.
 
+## Antes de empezar: lee el estado actual
+- **`CLAUDE.md` es la bitácora del proyecto** (la mantiene Claude Code): qué está hecho, cada decisión tomada y los pendientes. Léelo completo antes de cambiar algo y **actualízalo al terminar** (sección "Estado del código").
+- Estado al 02/12: **los 40 CUS de los 7 módulos están hechos** según los DAS del modelo v6. `mvn test` pasa 171 de 171, se probó con MariaDB/MySQL, y los 218 componentes de los diagramas existen con su nombre exacto.
+- Lo que el modelo no definía está marcado **`[verificar]`** en el código y en `CLAUDE.md`. No lo "corrijas" sin que el grupo lo decida.
+- Usa `git log` para ver el historial. Haz un commit por cada cambio terminado; no hagas push sin que el usuario lo pida.
+- Fuentes del modelo (no están en git): `ProyectoDiscotecaMia_v6.zip` (RSA; los `.emx` son XML) y los Word del informe. Si un DAS v6 y una ECUS v5 no coinciden, manda el **DAS v6**.
+
 ## Stack
 - Spring Boot 4 (Spring Web MVC) con Java 21, monolito. `JAVA_HOME` debe apuntar a un JDK 21 (comprobar con `mvn -v`).
 - Vistas: Thymeleaf + Tailwind CSS + daisyUI por CDN. **No** usar React, Angular, Vue ni JavaScript con `fetch`.
@@ -33,13 +40,16 @@ Patrones permitidos: MVC, Service Layer, Repository, DTO con Mapper, Observer y 
 7. **Nunca** escribir contraseñas, tokens ni claves en el código ni en `application.properties`; se usan variables de entorno (`DB_USER`, `DB_PASSWORD`).
 8. No cambiar `pom.xml` ni agregar dependencias sin decirlo y explicar por qué.
 
+9. Cada pantalla nueva necesita su línea en `PERMISOS` de `controller/SesionInterceptor` (ruta → roles); sin ella nadie entra. El usuario de la sesión se toma con `@SessionAttribute("usuario") Usuario usuario` y su correo va al log.
+10. Los pagos pasan por `MetodoPagoStrategy.procesar(monto)`, que devuelve `ResultadoPago` (AUTORIZADA, RECHAZADA o SIN_RESPUESTA). La entidad financiera está simulada.
+
 ## Receta para un CUS nuevo
-Entidad → repositorio → DTO → mapper → método en la interfaz y en el `ServiceImpl` → controlador (GET y POST) → plantilla → enlace en el menú de `layout.html` → prueba en `src/test/java` que recorra el DAS: campos vacíos, cada regla y el camino correcto.
+Entidad → repositorio → DTO → mapper → método en la interfaz y en el `ServiceImpl` → controlador (GET y POST) → permiso en `SesionInterceptor` → plantilla → enlace en el menú de `layout.html` → prueba en `src/test/java` que recorra el DAS: campos vacíos, cada regla y el camino correcto.
 El ejemplo completo a imitar es **Registrar Abono** (`AbonoController`, `AbonoServiceImpl`, `reservas/abono.html`, `RegistrarAbonoTest`).
 
 ## Comandos
 - Pruebas: `./mvnw test` (deben pasar antes de dar un cambio por terminado).
-- Ejecutar sin MySQL: `./mvnw spring-boot:test-run`. Con MySQL: `./mvnw spring-boot:run`.
+- Ejecutar sin MySQL (H2 en memoria, con datos y usuarios de ejemplo): `./mvnw spring-boot:test-run`. Con MySQL: `./mvnw spring-boot:run`. Para cargar datos de ejemplo en MySQL, ver el README.
 
 ## Terminado significa
 Compila, `./mvnw test` pasa, la pantalla sigue el DAS y los nombres coinciden con los diagramas.
