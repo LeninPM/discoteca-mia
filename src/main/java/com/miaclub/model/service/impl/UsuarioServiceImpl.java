@@ -82,6 +82,12 @@ public class UsuarioServiceImpl implements IUsuarioService {
         }
         Usuario usuario = usuarioRepository.findById(dto.getIdUsuario())
                 .orElseThrow(() -> new ReglaNegocioException("Seleccione un usuario de la grilla"));
+        // [verificar] No está en el DAS v6: el administrador no puede quitarse el rol ni suspenderse,
+        // porque se quedaría fuera y nadie más podría gestionar usuarios
+        boolean esElMismo = usuario.getCorreo().equals(administrador);
+        if (esElMismo && (!dto.getRol().equals(usuario.getRol()) || !"Activo".equals(dto.getEstado()))) {
+            throw new ReglaNegocioException("No puede cambiar su propio rol ni suspender su propia cuenta");
+        }
         mapper.actualizar(dto, usuario);   // Asignar privilegios del rol seleccionado y actualizar datos del usuario
         // [verificar] Ningún CUS da de alta promotores: se crea su registro la primera vez que recibe el rol
         if ("Promotor".equals(usuario.getRol()) && !promotorRepository.existsByIdUsuario(usuario.getIdUsuario())) {

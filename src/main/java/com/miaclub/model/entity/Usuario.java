@@ -47,4 +47,6 @@ public class Usuario implements Serializable {
     /** Recuperar Contraseña: código de verificación (cifrado con BCrypt) y hasta cuándo vale. */
     private String codigoRecuperacion;
     private LocalDateTime codigoVence;
+    /** Intentos fallidos con el código actual; al llegar al máximo el código se anula. */
+    private Integer intentosCodigo;
 }

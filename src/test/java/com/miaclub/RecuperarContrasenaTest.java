@@ -95,6 +95,21 @@ class RecuperarContrasenaTest {
     }
 
     @Test
+    void cincoIntentosFallidosAnulanElCodigo() throws Exception {
+        codigoEnviado("123456", LocalDateTime.now().plusMinutes(10));
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/usuarios/recuperar-contrasena/verificar").session(sesion)
+                            .param("codigo", "00000" + i).param("nuevaContrasena", nueva).param("confirmarContrasena", nueva))
+                    .andExpect(flash().attribute("error", "El código es incorrecto"));
+        }
+        assertThat(usuarios.findByCorreo("ana@miaclub.test").orElseThrow().getCodigoRecuperacion()).isNull();
+        // aunque ahora se escriba el código correcto, ya no sirve
+        mvc.perform(post("/usuarios/recuperar-contrasena/verificar").session(sesion)
+                        .param("codigo", "123456").param("nuevaContrasena", nueva).param("confirmarContrasena", nueva))
+                .andExpect(flash().attribute("error", "El código es incorrecto"));
+    }
+
+    @Test
     void contrasenasNoCoinciden() throws Exception {
         codigoEnviado("123456", LocalDateTime.now().plusMinutes(10));
         mvc.perform(post("/usuarios/recuperar-contrasena/verificar").session(sesion)

@@ -24,6 +24,7 @@ public class AutenticacionServiceImpl implements IAutenticacionService {
 
     private static final Logger log = LoggerFactory.getLogger(AutenticacionServiceImpl.class);
     private static final int MINUTOS_CODIGO = 15;   // [verificar] vigencia del código
+    private static final int MAX_INTENTOS_CODIGO = 5;   // [verificar] intentos fallidos antes de anular el código
 
     private final IUsuarioRepository usuarioRepository;
     private final UsuarioMapper mapper;
@@ -82,6 +83,7 @@ public class AutenticacionServiceImpl implements IAutenticacionService {
         String codigo = String.format("%06d", aleatorio.nextInt(1_000_000));
         usuario.setCodigoRecuperacion(encoder.encode(codigo));
         usuario.setCodigoVence(LocalDateTime.now().plusMinutes(MINUTOS_CODIGO));
+        usuario.setIntentosCodigo(0);
         // Enviar código de verificación al correo. [verificar] Envío SIMULADO: se muestra en la consola.
         // Para enviarlo de verdad hace falta spring-boot-starter-mail y una cuenta de correo (clave en variable de entorno).
         log.warn("[correo simulado] Código de verificación para {}: {}", usuario.getCorreo(), codigo);
@@ -89,15 +91,24 @@ public class AutenticacionServiceImpl implements IAutenticacionService {
                 "Envío de código de verificación"));
     }
 
+    /** noRollbackFor: el intento fallido debe quedar guardado aunque se muestre el mensaje de error. */
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = ReglaNegocioException.class)
     public void restablecerContrasena(RecuperarContrasenaDTO dto, String correo) {
         Usuario usuario = usuarioRepository.findByCorreo(correo).orElse(null);
-        boolean codigoValido = usuario != null && usuario.getCodigoRecuperacion() != null
+        // ¿Código correcto y vigente? Deja de estar vigente si vence o tras MAX_INTENTOS fallos (evita probar el millón de códigos)
+        boolean vigente = usuario != null && usuario.getCodigoRecuperacion() != null
                 && usuario.getCodigoVence().isAfter(LocalDateTime.now())
-                && encoder.matches(dto.getCodigo().trim(), usuario.getCodigoRecuperacion());
-        if (!codigoValido) {
-            throw new ReglaNegocioException("El código es incorrecto");   // ¿Código correcto y vigente? -> no
+                && intentos(usuario) < MAX_INTENTOS_CODIGO;
+        if (!vigente || !encoder.matches(dto.getCodigo().trim(), usuario.getCodigoRecuperacion())) {
+            if (vigente) {
+                usuario.setIntentosCodigo(intentos(usuario) + 1);
+                if (intentos(usuario) >= MAX_INTENTOS_CODIGO) {
+                    usuario.setCodigoRecuperacion(null);   // el código ya no sirve: hay que pedir otro
+                    usuario.setCodigoVence(null);
+                }
+            }
+            throw new ReglaNegocioException("El código es incorrecto");
         }
         if (!dto.getNuevaContrasena().equals(dto.getConfirmarContrasena())) {
             throw new ReglaNegocioException("Las contraseñas no coinciden");
@@ -105,6 +116,11 @@ public class AutenticacionServiceImpl implements IAutenticacionService {
         usuario.setContrasena(encoder.encode(dto.getNuevaContrasena()));   // Actualizar contraseña del usuario
         usuario.setCodigoRecuperacion(null);
         usuario.setCodigoVence(null);
+        usuario.setIntentosCodigo(0);
         eventos.publishEvent(new OperacionRealizadaEvent("Recuperar Contraseña", usuario.getCorreo(), "Contraseña restablecida"));
+    }
+
+    private int intentos(Usuario usuario) {
+        return usuario.getIntentosCodigo() == null ? 0 : usuario.getIntentosCodigo();
     }
 }

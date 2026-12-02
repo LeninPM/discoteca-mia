@@ -88,6 +88,33 @@ class GestionarUsuarioTest {
                 .andExpect(flash().attribute("error", "El usuario ya se encuentra registrado"));
     }
 
+    @Test
+    void elAdministradorNoPuedeQuitarseElRolNiSuspenderse() throws Exception {
+        Usuario yo = new Usuario();
+        yo.setNombres("Admin");
+        yo.setDni("99998888");
+        yo.setCorreo("admin@miaclub.test");
+        yo.setEstado("Activo");
+        yo.setRol("Administrador de Sistemas");
+        yo = usuarios.save(yo);
+        for (String[] cambio : new String[][]{{"Activo", "Cajero"}, {"Suspendido", "Administrador de Sistemas"}}) {
+            mvc.perform(post("/usuarios/gestion").sessionAttr("usuario", admin)
+                            .param("idUsuario", yo.getIdUsuario().toString()).param("nombres", "Admin")
+                            .param("dni", "99998888").param("correo", "admin@miaclub.test")
+                            .param("estado", cambio[0]).param("rol", cambio[1]))
+                    .andExpect(flash().attribute("error", "No puede cambiar su propio rol ni suspender su propia cuenta"));
+        }
+        Usuario guardado = usuarios.findById(yo.getIdUsuario()).orElseThrow();
+        assertThat(guardado.getRol()).isEqualTo("Administrador de Sistemas");
+        assertThat(guardado.getEstado()).isEqualTo("Activo");
+        // sí puede corregir sus otros datos
+        mvc.perform(post("/usuarios/gestion").sessionAttr("usuario", admin)
+                        .param("idUsuario", yo.getIdUsuario().toString()).param("nombres", "Administrador")
+                        .param("dni", "99998888").param("correo", "admin@miaclub.test")
+                        .param("estado", "Activo").param("rol", "Administrador de Sistemas"))
+                .andExpect(flash().attribute("ok", "Usuario actualizado correctamente"));
+    }
+
     @Autowired com.miaclub.model.repository.IPromotorRepository promotores;
 
     @Test
