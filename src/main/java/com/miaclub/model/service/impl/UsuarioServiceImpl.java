@@ -50,9 +50,10 @@ public class UsuarioServiceImpl implements IUsuarioService {
         Usuario usuario = mapper.aEntidad(dto);
         usuario.setContrasena(encoder.encode(dto.getContrasena()));
         usuario.setEstado("Activo");
-        usuario.setRol(null);   // [verificar] el DAS no dice qué rol recibe; lo asigna el administrador en Gestionar Usuario
+        // Quien se registra es un cliente (actor Usuario): puede reservar. El administrador puede darle un rol del personal
+        usuario.setRol(Usuario.CLIENTE);
         usuarioRepository.save(usuario);
-        eventos.publishEvent(new OperacionRealizadaEvent("Registrar Usuario", usuario.getCorreo(), "Nuevo usuario sin rol"));
+        eventos.publishEvent(new OperacionRealizadaEvent("Registrar Usuario", usuario.getCorreo(), "Nuevo usuario con rol " + Usuario.CLIENTE));
     }
 
     @Override

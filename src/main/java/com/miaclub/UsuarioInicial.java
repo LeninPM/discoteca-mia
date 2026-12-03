@@ -36,6 +36,7 @@ public class UsuarioInicial implements CommandLineRunner {
         ROLES_DEMO.put("Cajero", "cajero");
         ROLES_DEMO.put("Bartender", "bartender");
         ROLES_DEMO.put("Promotor", "promotor");
+        ROLES_DEMO.put(Usuario.CLIENTE, "cliente");   // cliente que reserva por su cuenta
     }
 
     private final IUsuarioRepository usuarios;
@@ -86,6 +87,10 @@ public class UsuarioInicial implements CommandLineRunner {
         u.setContrasena(encoder.encode(clave));
         u.setEstado("Activo");
         u.setRol(rol);
+        if (Usuario.CLIENTE.equals(rol)) {   // cliente de ejemplo: sus datos llenan Registrar Reserva
+            u.setNombres("Cliente de prueba");
+            u.setDni("70000001");
+        }
         usuarios.save(u);
     }
 }

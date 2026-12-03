@@ -10,4 +10,7 @@ public interface IComprobanteAdelantoRepository extends JpaRepository<Comprobant
 
     /** Abonos que todavía no se usaron en una reserva (cuadro combinado "Abono"). */
     List<ComprobanteAdelanto> findByIdReservaIsNullOrderByFechaDesc();
+
+    /** Abonos libres de un cliente. */
+    List<ComprobanteAdelanto> findByIdReservaIsNullAndIdUsuarioOrderByFechaDesc(Long idUsuario);
 }

@@ -15,10 +15,16 @@ import java.util.List;
 @Setter
 public class Usuario implements Serializable {
 
-    /** Actores que heredan de Usuario en el modelo de CUS v6 (cuadro combinado "Rol"). */
+    /**
+     * Rol del cliente que se registra solo (Registrar Usuario). Es el actor "Usuario" del modelo de CUS v6,
+     * que la ECUS v5 pone en Registrar Reserva ("Usuario y Encargado de Reservas"). [verificar] el nombre del rol.
+     */
+    public static final String CLIENTE = "Usuario";
+
+    /** Actores que heredan de Usuario en el modelo de CUS v6, más el cliente (cuadro combinado "Rol"). */
     public static final List<String> ROLES = List.of("Administrador General", "Administrador de Eventos",
             "Administrador de Sistemas", "Encargado de Almacén", "Encargado de Reservas", "Seguridad",
-            "Cajero", "Bartender", "Promotor");
+            "Cajero", "Bartender", "Promotor", CLIENTE);
 
     /** [verificar los valores] Gestionar Usuario: activar o suspender cuentas. */
     public static final List<String> ESTADOS = List.of("Activo", "Suspendido");

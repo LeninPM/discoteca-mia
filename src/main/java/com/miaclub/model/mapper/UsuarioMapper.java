@@ -14,6 +14,7 @@ public class UsuarioMapper {
         sesion.setIdUsuario(usuario.getIdUsuario());
         sesion.setNombres(usuario.getNombres());
         sesion.setApellidos(usuario.getApellidos());
+        sesion.setDni(usuario.getDni());   // para llenar los datos del cliente en Registrar Reserva
         sesion.setCorreo(usuario.getCorreo());
         sesion.setEstado(usuario.getEstado());
         sesion.setRol(usuario.getRol());

@@ -30,4 +30,6 @@ public class ReservaBox {
     private Integer numeroPersonas;
     private LocalDateTime fechaReserva;
     private String estado;
+    /** Cuenta que registró la reserva (el cliente o el Encargado de Reservas). [verificar] con el script SQL. */
+    private Long idUsuario;
 }

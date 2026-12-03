@@ -22,26 +22,31 @@ public class ReservaController {
     }
 
     @GetMapping
-    public String formulario(Model model) {
-        model.addAttribute("reserva", new RegistrarReservaDTO());
-        return vista(model);                           // Mostrar formulario "Registrar reserva"
+    public String formulario(@SessionAttribute("usuario") Usuario usuario, Model model) {
+        RegistrarReservaDTO dto = new RegistrarReservaDTO();
+        if (Usuario.CLIENTE.equals(usuario.getRol())) {   // el cliente reserva para sí mismo: sus datos ya están en su cuenta
+            dto.setNombreCliente(usuario.getNombres());
+            dto.setDniCliente(usuario.getDni());
+        }
+        model.addAttribute("reserva", dto);
+        return vista(usuario, model);                           // Mostrar formulario "Registrar reserva"
     }
 
     @PostMapping
     public String registrar(@Valid @ModelAttribute("reserva") RegistrarReservaDTO dto, BindingResult errores,
                             @SessionAttribute("usuario") Usuario usuario, Model model, RedirectAttributes redirect) {
         if (errores.hasErrors()) {
-            return vista(model);                       // ¿Hay campos obligatorios vacíos? -> sí
+            return vista(usuario, model);              // ¿Hay campos obligatorios vacíos? -> sí
         }
-        reservaService.registrarReserva(dto, usuario.getCorreo());
+        reservaService.registrarReserva(dto, usuario);
         redirect.addFlashAttribute("ok", "Reserva registrada correctamente");
         return "redirect:/reservas/registrar";
     }
 
-    private String vista(Model model) {
+    private String vista(Usuario usuario, Model model) {
         model.addAttribute("eventos", reservaService.listarEventos());
         model.addAttribute("mesas", reservaService.listarMesasBoxes());
-        model.addAttribute("abonos", reservaService.listarAbonosSinReserva());
+        model.addAttribute("abonos", reservaService.listarAbonosSinReserva(usuario));
         return "reservas/formulario";
     }
 }

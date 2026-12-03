@@ -152,7 +152,7 @@
                     <li><a th:href="@{/reservas/disponibilidad}">Disponibilidad</a></li>
                     <li><a th:href="@{/reservas/abono}">Registrar abono</a></li>
                     <li><a th:href="@{/reservas/registrar}">Registrar reserva</a></li>
-                    <li><a th:href="@{/reservas/estado-mesa}">Estado de mesas</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/reservas/estado-mesa')}"><a th:href="@{/reservas/estado-mesa}">Estado de mesas</a></li>
                 </ul>
             </details>
 

@@ -5,6 +5,7 @@ import com.miaclub.model.entity.ComprobanteAdelanto;
 import com.miaclub.model.entity.EventoTematico;
 import com.miaclub.model.entity.MesaBox;
 import com.miaclub.model.entity.ReservaBox;
+import com.miaclub.model.entity.Usuario;
 import com.miaclub.model.evento.OperacionRealizadaEvent;
 import com.miaclub.model.exception.ReglaNegocioException;
 import com.miaclub.model.mapper.ComprobanteAdelantoMapper;
@@ -60,16 +61,17 @@ public class ReservaServiceImpl implements IReservaService {
     }
 
     @Override
-    public Map<Long, String> listarAbonosSinReserva() {
+    public Map<Long, String> listarAbonosSinReserva(Usuario usuario) {
         Map<Long, String> opciones = new LinkedHashMap<>();
-        abonoRepository.findByIdReservaIsNullOrderByFechaDesc()
+        (esCliente(usuario) ? abonoRepository.findByIdReservaIsNullAndIdUsuarioOrderByFechaDesc(usuario.getIdUsuario())
+                : abonoRepository.findByIdReservaIsNullOrderByFechaDesc())
                 .forEach(a -> opciones.put(a.getIdComprobante(), abonoMapper.aDescripcion(a)));
         return opciones;
     }
 
     @Override
     @Transactional
-    public void registrarReserva(RegistrarReservaDTO dto, String usuario) {
+    public void registrarReserva(RegistrarReservaDTO dto, Usuario usuario) {
         EventoTematico evento = eventoRepository.findById(dto.getIdEvento())
                 .orElseThrow(() -> new ReglaNegocioException("Complete los datos del cliente"));
         MesaBox mesa = mesaRepository.buscarParaReservar(dto.getIdMesaBox())   // con bloqueo optimista (evita doble reserva)
@@ -79,17 +81,25 @@ public class ReservaServiceImpl implements IReservaService {
         }
         ComprobanteAdelanto abono = dto.getIdComprobante() == null ? null
                 : abonoRepository.findById(dto.getIdComprobante()).orElse(null);
-        if (abono == null || abono.getIdReserva() != null) {
+        // Un cliente solo puede usar un abono que él mismo registró
+        boolean abonoAjeno = abono != null && esCliente(usuario) && !usuario.getIdUsuario().equals(abono.getIdUsuario());
+        if (abono == null || abono.getIdReserva() != null || abonoAjeno) {
             throw new ReglaNegocioException("No se pudo confirmar el abono");   // ¿Abono confirmado por la entidad financiera? -> no
         }
         // [verificar] no está en el DAS v6 (sí en la ECUS v5): evita reservar dos veces el mismo box o mesa para un evento
         if (reservaRepository.existsByIdEventoAndIdMesaBoxAndEstadoNot(evento.getIdEvento(), mesa.getIdMesaBox(), "Anulada")) {
             throw new ReglaNegocioException("Box o mesa no disponible");
         }
-        ReservaBox reserva = reservaRepository.save(mapper.aEntidad(dto));   // Registrar reserva
+        ReservaBox nueva = mapper.aEntidad(dto);
+        nueva.setIdUsuario(usuario.getIdUsuario());
+        ReservaBox reserva = reservaRepository.save(nueva);                  // Registrar reserva
         abono.setIdReserva(reserva.getIdReserva());                         // el abono queda asociado a la reserva
         mesa.setEstado("Reservada");                                         // Actualizar estado de mesa a "Reservada"
-        eventos.publishEvent(new OperacionRealizadaEvent("Registrar Reserva", usuario,
+        eventos.publishEvent(new OperacionRealizadaEvent("Registrar Reserva", usuario.getCorreo(),
                 "Reserva N.° " + reserva.getIdReserva() + " - " + mesa.getDescripcion() + " - " + evento.getNombre()));
+    }
+
+    private boolean esCliente(Usuario usuario) {
+        return Usuario.CLIENTE.equals(usuario.getRol());
     }
 }

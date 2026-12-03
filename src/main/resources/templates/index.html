@@ -22,7 +22,7 @@
                 <li><a th:href="@{/reservas/disponibilidad}" class="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-[#1C1B1B] hover:text-white text-[#ADABAA]">Disponibilidad<span class="material-symbols-outlined text-secondary" aria-hidden="true">arrow_forward</span></a></li>
                 <li><a th:href="@{/reservas/abono}" class="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-[#1C1B1B] hover:text-white text-[#ADABAA]">Registrar abono<span class="material-symbols-outlined text-secondary" aria-hidden="true">arrow_forward</span></a></li>
                 <li><a th:href="@{/reservas/registrar}" class="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-[#1C1B1B] hover:text-white text-[#ADABAA]">Registrar reserva<span class="material-symbols-outlined text-secondary" aria-hidden="true">arrow_forward</span></a></li>
-                <li><a th:href="@{/reservas/estado-mesa}" class="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-[#1C1B1B] hover:text-white text-[#ADABAA]">Estado de mesas<span class="material-symbols-outlined text-secondary" aria-hidden="true">arrow_forward</span></a></li>
+                <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/reservas/estado-mesa')}"><a th:href="@{/reservas/estado-mesa}" class="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-[#1C1B1B] hover:text-white text-[#ADABAA]">Estado de mesas<span class="material-symbols-outlined text-secondary" aria-hidden="true">arrow_forward</span></a></li>
             </ul>
         </section>
         <section th:if="${@sesionInterceptor.puedeVer(session.usuario, '/eventos/registrar')}" class="card bg-base-100 p-6 gap-4">

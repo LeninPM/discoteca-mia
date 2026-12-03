@@ -69,12 +69,12 @@ class RegistrarUsuarioTest {
     }
 
     @Test
-    void registroCorrectoSinRolYClaveCifrada() throws Exception {
+    void registroCorrectoComoClienteYClaveCifrada() throws Exception {
         mvc.perform(registro("12345678", "luis@miaclub.test", clave))
                 .andExpect(redirectedUrl("/login"))
                 .andExpect(flash().attribute("ok", "Usuario registrado correctamente"));
         Usuario u = usuarios.findByCorreo("luis@miaclub.test").orElseThrow();
-        assertThat(u.getRol()).isNull();
+        assertThat(u.getRol()).isEqualTo("Usuario");   // cliente: puede reservar (actor Usuario)
         assertThat(u.getEstado()).isEqualTo("Activo");
         assertThat(u.getContrasena()).isNotEqualTo(clave).startsWith("$2");
     }

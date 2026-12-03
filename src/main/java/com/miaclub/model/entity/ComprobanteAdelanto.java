@@ -25,6 +25,8 @@ public class ComprobanteAdelanto implements java.io.Serializable {   // viaja en
     /** Lo devuelve la entidad financiera (vacío en efectivo). */
     private String numeroOperacion;
     private LocalDateTime fecha;
+    /** Cuenta que registró el abono: un cliente solo puede usar sus propios abonos en Registrar Reserva. */
+    private Long idUsuario;
 
     /** Bloqueo optimista: el mismo abono no puede quedar enlazado a dos reservas hechas al mismo tiempo. */
     @Version

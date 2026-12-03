@@ -39,7 +39,7 @@ public class AbonoController {
         if (errores.hasErrors()) {
             return vista(model);                       // ¿Hay campos obligatorios vacíos? -> sí
         }
-        ComprobanteAdelanto abono = abonoService.registrarAbono(dto, usuario.getCorreo());
+        ComprobanteAdelanto abono = abonoService.registrarAbono(dto, usuario);
         redirect.addFlashAttribute("ok", "Abono registrado correctamente");
         redirect.addFlashAttribute("constancia", abono);   // Generar constancia del abono
         return "redirect:/reservas/abono";

@@ -27,6 +27,8 @@ public class SesionInterceptor implements HandlerInterceptor, WebMvcConfigurer {
 
     /** Pantalla -> roles (actores del modelo de CUS). Al hacer un CUS nuevo se agrega su línea aquí. */
     private static final Set<String> RESERVAS = Set.of("Encargado de Reservas");
+    /** Registrar Reserva (y los CUS que incluye) también los usa el cliente: actor Usuario en la ECUS v5. */
+    private static final Set<String> RESERVAS_Y_CLIENTE = Set.of("Encargado de Reservas", Usuario.CLIENTE);
     private static final Set<String> SISTEMAS = Set.of("Administrador de Sistemas");
     private static final Set<String> EVENTOS = Set.of("Administrador de Eventos");
     private static final Set<String> ALMACEN = Set.of("Encargado de Almacén");
@@ -39,9 +41,9 @@ public class SesionInterceptor implements HandlerInterceptor, WebMvcConfigurer {
             Map.entry("/usuarios/gestion", SISTEMAS),
             Map.entry("/auditoria/lista", SISTEMAS),
             // Reservas. [verificar] en el modelo de CUS, Registrar Abono solo tiene a la Entidad Financiera
-            Map.entry("/reservas/abono", RESERVAS),
-            Map.entry("/reservas/registrar", RESERVAS),
-            Map.entry("/reservas/disponibilidad", RESERVAS),
+            Map.entry("/reservas/abono", RESERVAS_Y_CLIENTE),
+            Map.entry("/reservas/registrar", RESERVAS_Y_CLIENTE),
+            Map.entry("/reservas/disponibilidad", RESERVAS_Y_CLIENTE),
             Map.entry("/reservas/estado-mesa", RESERVAS),
             // Eventos. [verificar] Actualizar Estado de Evento y Consultar Lista de Promotores no tienen actor en el modelo
             Map.entry("/eventos/registrar", EVENTOS),

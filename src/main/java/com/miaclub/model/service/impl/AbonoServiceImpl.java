@@ -2,6 +2,7 @@ package com.miaclub.model.service.impl;
 
 import com.miaclub.model.dto.RegistrarAbonoDTO;
 import com.miaclub.model.entity.ComprobanteAdelanto;
+import com.miaclub.model.entity.Usuario;
 import com.miaclub.model.evento.OperacionRealizadaEvent;
 import com.miaclub.model.exception.ReglaNegocioException;
 import com.miaclub.model.mapper.ComprobanteAdelantoMapper;
@@ -50,7 +51,7 @@ public class AbonoServiceImpl implements IAbonoService {
 
     @Override
     @Transactional
-    public ComprobanteAdelanto registrarAbono(RegistrarAbonoDTO dto, String usuario) {
+    public ComprobanteAdelanto registrarAbono(RegistrarAbonoDTO dto, Usuario usuario) {
         MetodoPagoStrategy metodo = metodosPago.get(dto.getMedioPago());
         if (metodo == null) {
             throw new ReglaNegocioException("Complete todos los campos");   // medio que no está en el cuadro combinado
@@ -64,8 +65,10 @@ public class AbonoServiceImpl implements IAbonoService {
             // [verificar] el DAS solo tiene "banco sin respuesta"; un rechazo también cae aquí
             throw new ReglaNegocioException("No hay respuesta de la entidad financiera");   // banco sin respuesta
         }
-        ComprobanteAdelanto abono = abonoRepository.save(mapper.aEntidad(dto, resultado));   // Registrar abono
-        eventos.publishEvent(new OperacionRealizadaEvent("Registrar Abono", usuario,
+        ComprobanteAdelanto nuevo = mapper.aEntidad(dto, resultado);
+        nuevo.setIdUsuario(usuario.getIdUsuario());
+        ComprobanteAdelanto abono = abonoRepository.save(nuevo);   // Registrar abono
+        eventos.publishEvent(new OperacionRealizadaEvent("Registrar Abono", usuario.getCorreo(),
                 "Abono N.° " + abono.getIdComprobante() + " - " + resultado.detalle()));
         return abono;   // Generar constancia del abono
     }
