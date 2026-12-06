@@ -71,7 +71,7 @@ class RegistrarPresupuestoTest {
         mvc.perform(presupuesto("500", "500"))
                 .andExpect(flash().attribute("ok", "Presupuesto registrado correctamente"))
                 .andExpect(flash().attributeExists("presupuestoRegistrado"));
-        var guardado = presupuestos.findAll().getFirst();
+        var guardado = presupuestos.findAll().get(0);
         assertThat(guardado.getDetalle()).isEqualTo("Sonido: 500");
         assertThat(guardado.getEstado()).isEqualTo("Pendiente");
     }

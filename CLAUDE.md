@@ -5,7 +5,7 @@ Lee también `AGENTS.md` (reglas de código) y `README.md` (cómo ejecutar y rec
 ## Contexto
 - Proyecto del curso Diseño y Arquitectura de Software (UTP): sistema web de la discoteca **Mia Club Chosica** ("DiscotecaMía").
 - 40 CUS en 7 módulos: Seguridad, Control de Acceso y Aforo, Reservas de Boxes y Mesas, Abastecimiento de Insumos, Eventos Temáticos, Comanda, y Campañas Promocionales y Comisiones a Promotores.
-- El modelado está en IBM Rational Software Architect: `Modelado de Análisis.emx` (versión vigente: **v6**, del 01/12) y el informe en Word (versión vigente: **v5**). El código debe coincidir con los diagramas de componentes, los DAS y las ECUS.
+- El modelado está en IBM Rational Software Architect: `Modelado de Análisis.emx` (versión vigente: **v7**, del 06/12) y el informe en Word (versión vigente: **v5**). El código debe coincidir con los diagramas de componentes, los DAS y las ECUS.
 
 ## Decisiones ya tomadas (no volver a discutir salvo que el usuario lo pida)
 - Monolito Spring Boot 4 + Thymeleaf + Tailwind CSS/daisyUI (CDN) + Spring Data JPA + MySQL.
@@ -22,7 +22,7 @@ Lee también `AGENTS.md` (reglas de código) y `README.md` (cómo ejecutar y rec
 ## Estado del código (01/12)
 - Base lista y probada: layout, fragments/campos, ManejadorErrores, ReglaNegocioException, OperacionRealizadaEvent, LogAuditoriaObserver, estrategias de pago.
 - CUS de ejemplo: **Registrar Abono** (`RegistrarAbonoTest`, 5 pruebas). **Ojo:** no coincide con su DAS v6 (ver Pendientes).
-- **Iniciar Sesión** hecho según el DAS v6 y su diagrama de componentes (`IniciarSesionTest`, 11 pruebas). Mensajes del DAS: "Complete los campos obligatorios", "Credenciales incorrectas" y "Bienvenido usuario". Plantilla `templates/login.html` (en la raíz, como en el diagrama). El usuario va en la sesión como `usuario`, una copia sin la contraseña. `SesionInterceptor` exige sesión y revisa el rol con su mapa `PERMISOS`; `layout.html` usa ese mismo mapa para armar el menú. El log ya guarda el correo del usuario, ya no "sistema".
+- **Iniciar Sesión** hecho según el DAS v6 y su diagrama de componentes (`IniciarSesionTest`, 11 pruebas). Mensajes del DAS: "Complete los campos obligatorios", "Credenciales incorrectas" y "Bienvenido usuario". Plantilla `view/login.html` (en la raíz, como en el diagrama). El usuario va en la sesión como `usuario`, una copia sin la contraseña. `SesionInterceptor` exige sesión y revisa el rol con su mapa `PERMISOS`; `layout.html` usa ese mismo mapa para armar el menú. El log ya guarda el correo del usuario, ya no "sistema".
 - **Módulo Seguridad completo (6/6 CUS)**, según los DAS v6, con una prueba por CUS: Registrar Usuario, Cambiar Contraseña, Recuperar Contraseña, Gestionar Usuario y Consultar Log de Auditoría. En total `mvn test` da 43/43. Decisiones [verificar]:
   - Recuperar Contraseña **simula** el envío del correo: el código sale en la consola. Vale 15 minutos y se guarda cifrado. Para enviarlo de verdad hace falta `spring-boot-starter-mail` y una cuenta SMTP, con la clave en una variable de entorno.
   - Registrar Usuario crea la cuenta **sin rol**, y el Administrador de Sistemas se lo asigna en Gestionar Usuario. Su DAS no pide un mínimo de 12 caracteres, aunque Cambiar Contraseña sí; Recuperar Contraseña tampoco lo pide.
@@ -119,6 +119,20 @@ Lee también `AGENTS.md` (reglas de código) y `README.md` (cómo ejecutar y rec
 - Fuera de los diagramas (se agregaron por necesidad): `SesionInterceptor`, `UsuarioInicial` (primer usuario con `ADMIN_PASSWORD`, o una clave generada que se muestra en consola; con `miaclub.usuarios-demo=true`, uno por rol), `POST /logout` y `GET /` en AutenticacionController, y la columna `rol` en tblUsuario.
 - `java.version` está en **21** (`pom.xml`). La PC del usuario tiene JDK 17, 20 y 21 en `C:\Program Files\Java\`. El error "release version 21 not supported" venía de que `JAVA_HOME` apuntaba a `jdk-20`: Maven compila con `JAVA_HOME`, no con el `java` del PATH. Hay que revisar con `mvn -v`, no con `java -version`.
 - Confirmado el 01/12: con `JAVA_HOME` en `jdk-21`, `mvn test` pasa (5/5) y `mvn spring-boot:test-run` levanta en http://localhost:8080/reservas/abono.
+
+## Rama `claude/dazzling-rubin-xavxe0` (06/12): integración de la versión de la compañera
+- Código de la compañera del 03/12 sobre este `main`: Spring Security (CSRF, roles), portada pública (`PublicoController`, `view/publico/inicio.html`), scripts `database/schema-core.sql` y `demo-data.sql`, restablecimiento de contraseña por el administrador.
+- Revisión del 06/12:
+  - Ella había escrito las contraseñas de 4 cuentas de demostración en `UsuarioInicial`; se volvió a `ADMIN_PASSWORD` (variable de entorno; si no existe, se genera y sale en consola).
+  - Pantallas movidas de `templates/` a `src/main/resources/view` (`spring.thymeleaf.prefix=classpath:/view/`), pedido del profesor.
+  - `<<include>>` en Registrar Reserva (Consultar Disponibilidad, Registrar Abono) y Registrar Ingreso de Aforo (Consultar Boleto); `IncludeTest`.
+  - Corregido: login no mostraba "Complete los campos obligatorios"; logout de la cadena de pruebas igual a la real; zona horaria de Lima en 2 pruebas.
+  - `mvn test`: 80 de 108 pasan. Las 28 que fallan son por el recorte de alcance de abajo.
+- **Decisiones pendientes del grupo antes de unir a `main`:**
+  1. **Alcance:** la compañera dejó habilitados solo Reservas, Control de Acceso y Seguridad (`SecurityConfig` niega el resto con `denyAll` y `Usuario.ROLES` tiene 4 roles). En `main` los 7 módulos funcionan.
+  2. **Recuperar Contraseña:** `main` lo tenía según el DAS (código por correo simulado, `RecuperarContrasenaTest`); la compañera lo quitó y puso el restablecimiento por administrador, que no está en los CUS.
+  3. **Portada pública y restablecimiento por administrador** no están en los CUS: documentarlos o quitarlos.
+  4. Si se habilitan los 7 módulos, faltan los `<<include>>` de Orden de Compra, Comanda, Comisiones, Liquidación, Evento Temático y Asignación de Promotores.
 
 ## Pendientes
 1. ~~Confirmar Java y que levante~~ Hecho. El 01/12 se creó la variable de **usuario** `JAVA_HOME=C:\Program Files\Java\jdk-21`, que tiene prioridad sobre la de sistema (sigue en `jdk-20`, sin tocar).

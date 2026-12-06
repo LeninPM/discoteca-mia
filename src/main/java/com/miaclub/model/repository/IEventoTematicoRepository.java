@@ -12,6 +12,8 @@ public interface IEventoTematicoRepository extends JpaRepository<EventoTematico,
 
     boolean existsByNombreIgnoreCaseAndFecha(String nombre, LocalDate fecha);
 
+    boolean existsByNombreIgnoreCase(String nombre);
+
     /**
      * Registrar Ingreso de Aforo: carga el evento y obliga a subir su versión al terminar. Así, si dos guardias
      * registran ingresos a la vez cuando queda un solo espacio, el segundo falla en vez de superar el aforo.

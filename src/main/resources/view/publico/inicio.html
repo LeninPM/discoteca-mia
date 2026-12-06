@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0A0A0F">
+    <meta name="description" content="Mia Club Chosica: eventos, promociones y reservas.">
+    <title>Mia Club Chosica | Vive la noche</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        :root{--night:#0A0A0F;--surface:#11131C;--wine:#7A0F2B;--red:#C8102E;--blue:#1E6BFF;--muted:#B8BCC8}
+        html{scroll-behavior:smooth;scroll-padding-top:84px}body{font-family:Montserrat,system-ui,sans-serif;background:var(--night);color:#fff}
+        .nav-glass{background:rgba(10,10,15,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
+        .hero{background:linear-gradient(90deg,rgba(5,5,10,.94),rgba(5,5,10,.55) 55%,rgba(5,5,10,.25)),linear-gradient(0deg,#0A0A0F,transparent 35%),url('https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=2200&q=85') center/cover;min-height:690px}
+        .eyebrow{letter-spacing:.24em;color:#ff6a82;font-size:.72rem;font-weight:800;text-transform:uppercase}
+        .title-glow{text-shadow:0 0 38px rgba(200,16,46,.32)}
+        .btn-mia{background:linear-gradient(115deg,#7A0F2B,#C8102E);border:1px solid rgba(255,255,255,.12);color:white;box-shadow:0 12px 32px rgba(200,16,46,.22);transition:.2s}
+        .btn-mia:hover{transform:translateY(-2px);filter:brightness(1.12)}
+        .btn-outline-light{border:1px solid rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.04);transition:.2s}
+        .btn-outline-light:hover{border-color:#1E6BFF;background:rgba(30,107,255,.12)}
+        .section-kicker{color:#ff6a82;font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+        .section-title{font-weight:900;letter-spacing:-.045em;line-height:1.05}
+        .photo-card{position:relative;overflow:hidden;border:1px solid rgba(200,16,46,.42);background:#11131C}
+        .photo-card img{transition:transform .6s ease}.photo-card:hover img{transform:scale(1.06)}
+        .photo-overlay{background:linear-gradient(0deg,rgba(5,5,10,.96),rgba(5,5,10,.05) 85%)}
+        .soft-border{border:1px solid rgba(200,16,46,.42)}
+        .blue-line{height:2px;background:linear-gradient(90deg,transparent,#1E6BFF,transparent)}
+        .wine-orb{background:radial-gradient(circle,rgba(200,16,46,.25),transparent 68%)}
+        @media(max-width:640px){.hero{min-height:640px}.hero h1{font-size:3.35rem}}
+    </style>
+</head>
+<body>
+<header class="nav-glass fixed top-0 z-50 w-full">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3">
+        <a href="#inicio" class="flex items-center gap-3 shrink-0">
+            <img src="/img/logo-mia.png" alt="Mia Club" class="h-11 w-11 rounded-full border border-white/15 object-cover" onerror="this.style.display='none'">
+            <span><strong class="block text-lg font-black tracking-tight">MIA <span class="text-[#C8102E]">CLUB</span></strong><small class="block text-[9px] tracking-[.25em] text-[#B8BCC8]">CHOSICA · LIMA ESTE</small></span>
+        </a>
+        <nav class="hidden items-center gap-7 text-[11px] font-bold tracking-[.13em] text-[#B8BCC8] xl:flex" aria-label="Navegación principal">
+            <a class="hover:text-white" href="#inicio">INICIO</a><a class="hover:text-white" href="#eventos">EVENTOS</a>
+            <a class="hover:text-white" href="#promociones">PROMOCIONES</a><a class="hover:text-white" href="#contacto">CONTACTO</a>
+        </nav>
+        <div class="flex items-center gap-2">
+            <a href="/login" class="btn btn-sm btn-outline-light hidden sm:inline-flex">Iniciar sesión</a>
+            <a href="/personal" class="btn btn-sm btn-mia">Acceso al personal</a>
+        </div>
+    </div>
+    <nav class="flex justify-center gap-5 overflow-x-auto px-4 pb-3 text-[10px] font-bold tracking-wider text-[#B8BCC8] xl:hidden" aria-label="Navegación móvil">
+        <a href="#inicio">INICIO</a><a href="#eventos">EVENTOS</a><a href="#promociones">PROMOS</a><a href="#contacto">CONTACTO</a><a href="/login" class="text-white sm:hidden">INGRESAR</a>
+    </nav>
+</header>
+
+<main>
+    <section id="inicio" class="hero flex items-center pt-28">
+        <div class="mx-auto grid w-full max-w-7xl grid-cols-1 items-center px-6 py-20 lg:grid-cols-[1.1fr_.9fr]">
+            <div class="max-w-3xl">
+                <p class="eyebrow mb-5">La noche se vive en Chosica</p>
+                <h1 class="title-glow text-6xl font-black leading-[.98] tracking-[-.06em] sm:text-7xl lg:text-8xl">NOCHES<br><span class="text-[#C8102E]">QUE</span><br>SE QUEDAN.</h1>
+                <p class="mt-7 max-w-xl text-base leading-7 text-[#D5D7DF] sm:text-lg">Música, luces y momentos para compartir. Descubre nuestros próximos eventos y promociones y reserva tu experiencia en Mia Club.</p>
+                <div class="mt-9 flex flex-wrap gap-3">
+                    <a href="/login" class="btn btn-mia px-7">Reservar mi espacio <span aria-hidden="true">↗</span></a>
+                    
+                </div>
+                <div class="mt-12 flex flex-wrap gap-8 border-t border-white/15 pt-6 text-sm">
+                    <div><strong class="block text-xl font-extrabold">MIA CLUB</strong><span class="text-xs text-[#B8BCC8]">Tu punto de encuentro</span></div>
+                    <div><strong class="block text-xl font-extrabold">CHOSICA</strong><span class="text-xs text-[#B8BCC8]">Lima Este · Perú</span></div>
+                </div>
+            </div>
+            <div class="relative hidden h-[420px] lg:block">
+                <div class="wine-orb absolute inset-0"></div>
+                <div class="absolute right-8 top-10 h-72 w-72 rounded-full border border-[#C8102E]/40"></div>
+                <div class="absolute right-20 top-20 h-52 w-52 rounded-full border border-[#1E6BFF]/40"></div>
+                <div class="absolute bottom-5 right-0 max-w-xs border-l-2 border-[#C8102E] bg-black/45 p-5 backdrop-blur-sm">
+                    <span class="eyebrow">Una experiencia</span><p class="mt-2 text-2xl font-black">A TU RITMO.</p><p class="mt-2 text-sm text-[#B8BCC8]">Ven con tu gente. Nosotros ponemos el ambiente.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="eventos" class="mx-auto max-w-7xl px-6 py-24">
+        <div class="mb-10 flex flex-wrap items-end justify-between gap-5"><div><p class="section-kicker">Lo que se viene</p><h2 class="section-title mt-3 text-4xl sm:text-5xl">PRÓXIMAS <span class="text-[#C8102E]">NOCHES</span></h2></div><p class="max-w-md text-sm leading-6 text-[#B8BCC8]">Conoce las fechas y propuestas que forman parte de la experiencia Mia Club.</p></div>
+        <div th:if="${!#lists.isEmpty(eventosPublicos)}" class="grid gap-5 md:grid-cols-3">
+            <article th:each="evento,iter : ${eventosPublicos}" class="photo-card rounded-xl">
+                <img th:src="${iter.index == 0 ? 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=80' : (iter.index == 1 ? 'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=80' : 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=80')}" alt="Ambiente de evento" class="h-72 w-full object-cover">
+                <div class="photo-overlay absolute inset-0 flex flex-col justify-end p-6"><p class="text-xs font-bold tracking-widest text-[#ff7187]" th:text="${#temporals.format(evento.fecha, 'dd MMM yyyy')}">FECHA</p><h3 class="mt-2 text-2xl font-extrabold" th:text="${evento.nombre}">Evento</h3><p class="mt-1 text-sm text-[#D5D7DF]" th:text="${evento.tematica}">Temática</p></div>
+            </article>
+        </div>
+        <div th:if="${#lists.isEmpty(eventosPublicos)}" class="grid gap-5 md:grid-cols-3">
+            <article class="photo-card rounded-xl"><img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=80" alt="Público disfrutando un concierto" class="h-64 w-full object-cover"><div class="photo-overlay absolute inset-0 flex items-end p-6"><span class="text-xl font-extrabold">Próximamente en Mia</span></div></article>
+            <article class="photo-card rounded-xl"><img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=80" alt="Luces de escenario" class="h-64 w-full object-cover"><div class="photo-overlay absolute inset-0 flex items-end p-6"><span class="text-xl font-extrabold">Noches para recordar</span></div></article>
+            <article class="photo-card rounded-xl"><img src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=80" alt="Festival de música" class="h-64 w-full object-cover"><div class="photo-overlay absolute inset-0 flex items-end p-6"><span class="text-xl font-extrabold">La música nos une</span></div></article>
+        </div>
+    </section>
+
+    <div class="blue-line"></div>
+
+    <section id="promociones" class="mx-auto max-w-7xl px-6 py-24">
+        <div class="mb-10"><p class="section-kicker">Momentos especiales</p><h2 class="section-title mt-3 text-4xl sm:text-5xl">PLANEA ALGO <span class="text-[#C8102E]">GRANDE</span></h2></div>
+        <div th:if="${!#lists.isEmpty(promocionesPublicas)}" class="grid gap-5 md:grid-cols-3">
+            <article th:each="promo,iter : ${promocionesPublicas}" class="photo-card rounded-xl">
+                <img th:src="${iter.index % 3 == 0 ? 'https://images.unsplash.com/photo-1530103862676-de8c9debad1?auto=format&fit=crop&w=900&q=80' : (iter.index % 3 == 1 ? 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=80' : 'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=80')}" alt="Promoción Mia Club" class="h-72 w-full object-cover">
+                <div class="photo-overlay absolute inset-0 flex flex-col justify-end p-6"><p class="section-kicker">Promoción activa</p><h3 class="mt-2 text-2xl font-extrabold" th:text="${promo.nombre}">Promoción</h3><p class="mt-2 text-sm text-[#D5D7DF]" th:text="|${promo.descuento}% de descuento · válida hasta ${#temporals.format(promo.fechaFin, 'dd/MM/yyyy')}|">Descuento</p></div>
+            </article>
+        </div>
+        <div th:if="${#lists.isEmpty(promocionesPublicas)}" class="soft-border rounded-xl bg-[#0A0A0F] p-8 text-sm text-[#B8BCC8]">Próximamente anunciaremos nuevas promociones.</div>
+    </section>
+
+    <section id="contacto" class="bg-[#11131C] py-20">
+        <div class="mx-auto grid max-w-7xl gap-10 px-6 md:grid-cols-2">
+            <div><p class="section-kicker">Encuéntranos</p><h2 class="section-title mt-3 text-4xl sm:text-5xl">NOS VEMOS <span class="text-[#C8102E]">EN MIA.</span></h2><p class="mt-5 max-w-md text-sm leading-7 text-[#B8BCC8]">Estamos en Chosica, Lima Este. Síguenos en nuestras redes para conocer las novedades del local.</p></div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="soft-border rounded-xl bg-[#0A0A0F] p-6"><span class="text-xs font-bold tracking-widest text-[#6FA0FF]">UBICACIÓN</span><p class="mt-3 font-bold">Av. Lima Sur 945</p><p class="text-sm text-[#B8BCC8]">Lurigancho-Chosica, Lima, Perú</p><a class="mt-4 inline-block text-sm font-bold text-white underline decoration-[#1E6BFF] underline-offset-4" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Avenida+Lima+Sur+945+Chosica+Peru">Ver ubicación ↗</a></div>
+                <div class="soft-border rounded-xl bg-[#0A0A0F] p-6"><span class="text-xs font-bold tracking-widest text-[#6FA0FF]">CONTACTO</span><p class="mt-3 font-bold">WhatsApp</p><p class="text-sm text-[#B8BCC8]">901 073 048</p><a class="mt-4 inline-block text-sm font-bold text-white underline decoration-[#C8102E] underline-offset-4" target="_blank" rel="noopener" href="https://wa.me/51901073048">Escribir al local ↗</a></div>
+                <a class="soft-border rounded-xl bg-[#0A0A0F] p-6 transition hover:border-[#C8102E]" target="_blank" rel="noopener" href="https://www.instagram.com/miachosica/"><span class="text-xs font-bold tracking-widest text-[#6FA0FF]">INSTAGRAM</span><p class="mt-3 text-xl font-extrabold">@miachosica</p><p class="mt-2 text-sm text-[#B8BCC8]">Fotos, novedades y noches Mia.</p></a>
+                <a class="soft-border rounded-xl bg-[#0A0A0F] p-6 transition hover:border-[#1E6BFF]" target="_blank" rel="noopener" href="https://www.tiktok.com/search?q=Mia%20Club%20Chosica"><span class="text-xs font-bold tracking-widest text-[#6FA0FF]">TIKTOK</span><p class="mt-3 text-xl font-extrabold">Mia Club Chosica</p><p class="mt-2 text-sm text-[#B8BCC8]">Buscar contenido del local en TikTok.</p></a>
+            </div>
+        </div>
+    </section>
+</main>
+<footer class="border-t border-white/10 bg-[#0A0A0F] px-6 py-7 text-center text-xs text-[#8F94A3]">© <span>2026</span> Mia Club Chosica. Todos los derechos reservados.</footer>
+</body>
+</html>

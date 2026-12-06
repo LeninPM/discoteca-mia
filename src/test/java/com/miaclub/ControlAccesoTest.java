@@ -175,7 +175,7 @@ class ControlAccesoTest {
             RegistroInvitados inv = invitado("12345678", "Carlos Pérez");
             ingresar("12345678", "ok", "Ingreso registrado correctamente");
             assertThat(boletos.findById(b.getIdBoleto()).orElseThrow().getEstado()).isEqualTo(BoletoAcceso.UTILIZADO);
-            RegistroAcceso ingreso = accesos.findAll().getFirst();
+            RegistroAcceso ingreso = accesos.findAll().get(0);
             assertThat(ingreso.getIdInvitado()).isEqualTo(inv.getIdInvitado());   // así cuenta en Registrar Comisiones
             assertThat(ingreso.getAforoActual()).isEqualTo(1);
             assertThat(invitados.findById(inv.getIdInvitado()).orElseThrow().getEstado()).isEqualTo("Ingresó");
@@ -197,7 +197,7 @@ class ControlAccesoTest {
         @Test
         void boletoDeUnEventoPasadoNoEntra() throws Exception {
             EventoTematico ayer = ReservasDatosPrueba.evento("Fiesta de ayer");
-            ayer.setFecha(LocalDate.now().minusDays(1));
+            ayer.setFecha(LocalDate.now(java.time.ZoneId.of("America/Lima")).minusDays(1));   // misma zona que el sistema
             ayer = eventos.save(ayer);
             boletoDe(ayer, "AYER-1", "66666666", adulto, BoletoAcceso.VIGENTE);   // quedó "Vigente" por error
             ingresar("AYER-1", "error", "Boleto inválido o ya utilizado");

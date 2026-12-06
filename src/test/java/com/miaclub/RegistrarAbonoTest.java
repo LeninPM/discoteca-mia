@@ -99,7 +99,7 @@ class RegistrarAbonoTest {
                 .andExpect(redirectedUrl("/reservas/abono"))
                 .andExpect(flash().attribute("ok", "Abono registrado correctamente"))
                 .andExpect(flash().attributeExists("constancia"));
-        ComprobanteAdelanto abono = abonos.findAll().getFirst();
+        ComprobanteAdelanto abono = abonos.findAll().get(0);
         assertThat(abono.getNumeroOperacion()).matches("\\d{6}");   // autorización que devolvió la entidad
         assertThat(abono.getIdReserva()).isNull();                    // aún no se usa en una reserva
         assertThat(logs.findAll()).singleElement().satisfies(l -> {

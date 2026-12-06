@@ -1,7 +1,13 @@
 package com.miaclub;
 
 import com.miaclub.model.entity.Usuario;
+import com.miaclub.model.entity.EventoTematico;
+import com.miaclub.model.entity.MesaBox;
+import com.miaclub.model.entity.CampanaPromocional;
+import com.miaclub.model.repository.ICampanaPromocionalRepository;
 import com.miaclub.model.repository.IUsuarioRepository;
+import com.miaclub.model.repository.IEventoTematicoRepository;
+import com.miaclub.model.repository.IMesaBoxRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -9,88 +15,141 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.List;
 import java.util.UUID;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 /**
- * Crea el primer usuario si tblUsuario está vacía, para poder entrar antes de que exista Registrar Usuario.
+ * Crea cuentas de demostración del alcance acordado, solo si el correo aún no existe.
  * La clave NO se escribe en archivos: se toma de la variable de entorno ADMIN_PASSWORD;
  * si no existe, se genera una y se muestra una sola vez en la consola.
- * Con miaclub.usuarios-demo=true (solo en pruebas) crea además un usuario por cada rol.
  */
 @Component
-@org.springframework.core.annotation.Order(1)   // antes que otros arranques que necesiten usuarios
+@org.springframework.core.annotation.Order(1)
 public class UsuarioInicial implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(UsuarioInicial.class);
 
-    /** Actores que heredan de Usuario en el modelo de CUS v6 -> correo de prueba. */
-    private static final Map<String, String> ROLES_DEMO = new LinkedHashMap<>();
-    static {
-        ROLES_DEMO.put("Administrador General", "general");
-        ROLES_DEMO.put("Administrador de Eventos", "eventos");
-        ROLES_DEMO.put("Encargado de Almacén", "almacen");
-        ROLES_DEMO.put("Encargado de Reservas", "reservas");
-        ROLES_DEMO.put("Seguridad", "seguridad");
-        ROLES_DEMO.put("Cajero", "cajero");
-        ROLES_DEMO.put("Bartender", "bartender");
-        ROLES_DEMO.put("Promotor", "promotor");
-        ROLES_DEMO.put(Usuario.CLIENTE, "cliente");   // cliente que reserva por su cuenta
-    }
+    private record Cuenta(String nombres, String apellidos, String dni, String correo, String rol) { }
+
+    private static final List<Cuenta> CUENTAS = List.of(
+        new Cuenta("Administrador", "de Sistemas", "70000011", "admin@discotecamia.test.com",
+                "Administrador de Sistemas"),
+        new Cuenta("Encargado", "de Reservas", "70000012", "reservas@discotecamia.test.com",
+                "Encargado de Reservas"),
+        new Cuenta("Personal", "de Seguridad", "70000013", "seguridad@discotecamia.test.com",
+                "Seguridad"),
+        new Cuenta("Cliente", "de Prueba", "70000014", "cliente@discotecamia.test.com",
+                Usuario.CLIENTE)
+    );
 
     private final IUsuarioRepository usuarios;
+    private final IEventoTematicoRepository eventos;
+    private final IMesaBoxRepository mesas;
+    private final ICampanaPromocionalRepository campanas;
     private final PasswordEncoder encoder;
-    private final String correoAdmin;
-    private final String claveAdmin;
-    private final boolean demo;
+    /** Clave de las cuentas de demostración (variable de entorno ADMIN_PASSWORD). */
+    private final String contrasenaDemo;
 
-    public UsuarioInicial(IUsuarioRepository usuarios, PasswordEncoder encoder,
-                          @Value("${ADMIN_CORREO:admin@miaclub.test}") String correoAdmin,
-                          @Value("${ADMIN_PASSWORD:}") String claveAdmin,
-                          @Value("${miaclub.usuarios-demo:false}") boolean demo) {
+    public UsuarioInicial(IUsuarioRepository usuarios, IEventoTematicoRepository eventos,
+                          IMesaBoxRepository mesas, ICampanaPromocionalRepository campanas, PasswordEncoder encoder,
+                          @Value("${ADMIN_PASSWORD:}") String contrasenaDemo) {
         this.usuarios = usuarios;
+        this.eventos = eventos;
+        this.mesas = mesas;
+        this.campanas = campanas;
         this.encoder = encoder;
-        this.correoAdmin = correoAdmin;
-        this.claveAdmin = claveAdmin;
-        this.demo = demo;
+        this.contrasenaDemo = contrasenaDemo;
     }
 
     @Override
     public void run(String... args) {
-        String clave = claveAdmin.isBlank() ? UUID.randomUUID().toString().substring(0, 12) : claveAdmin;
-        int creados = 0;
-        if (usuarios.count() == 0) {
-            crear("Administrador de Sistemas", correoAdmin, clave);
-            creados++;
+        boolean generada = contrasenaDemo == null || contrasenaDemo.isBlank();
+        String clave = generada ? UUID.randomUUID().toString().substring(0, 12) : contrasenaDemo;
+        int creadas = crearCuentasDemo(clave);
+        if (creadas > 0 && generada) {
+            log.warn("Cuentas de demostración: {} creada(s) con la contraseña generada: {}  (para elegirla, defina ADMIN_PASSWORD)",
+                    creadas, clave);
         }
-        if (demo) {   // un usuario por rol; solo los que todavía no existen
-            for (Map.Entry<String, String> rol : ROLES_DEMO.entrySet()) {
-                String correo = rol.getValue() + "@miaclub.test";
-                if (usuarios.findByCorreo(correo).isEmpty()) {
-                    crear(rol.getKey(), correo, clave);
-                    creados++;
-                }
-            }
-        }
-        if (creados > 0 && claveAdmin.isBlank()) {
-            log.warn("Usuario inicial: {} usuario(s) creado(s) con la contraseña generada: {}  (para elegirla, defina ADMIN_PASSWORD)",
-                    creados, clave);
-        }
+        crearDatosInicialesDeReservas();
     }
 
-    private void crear(String rol, String correo, String clave) {
-        Usuario u = new Usuario();
-        u.setNombres(rol);
-        u.setApellidos("(inicial)");
-        u.setCorreo(correo);
-        u.setContrasena(encoder.encode(clave));
-        u.setEstado("Activo");
-        u.setRol(rol);
-        if (Usuario.CLIENTE.equals(rol)) {   // cliente de ejemplo: sus datos llenan Registrar Reserva
-            u.setNombres("Cliente de prueba");
-            u.setDni("70000001");
+    private int crearCuentasDemo(String clave) {
+        int creadas = 0;
+        for (Cuenta cuenta : CUENTAS) {
+            if (usuarios.findByCorreo(cuenta.correo()).isPresent()) continue;
+            Usuario usuario = new Usuario();
+            usuario.setNombres(cuenta.nombres());
+            usuario.setApellidos(cuenta.apellidos());
+            usuario.setDni(cuenta.dni());
+            usuario.setCorreo(cuenta.correo());
+            usuario.setContrasena(encoder.encode(clave));
+            usuario.setEstado("Activo");
+            usuario.setRol(cuenta.rol());
+            usuarios.save(usuario);
+            creadas++;
         }
-        usuarios.save(u);
+        return creadas;
+    }
+
+    /**
+     * Catálogo demostrativo idempotente: carga próximos eventos y promociones reales de ejemplo
+     * para que la portada y el flujo de reservas no aparezcan vacíos en una instalación nueva.
+     */
+    private void crearDatosInicialesDeReservas() {
+        LocalDate hoy = LocalDate.now(ZoneId.of("America/Lima"));
+        record EventoDemo(String nombre, String tematica, int dias, String campana, String descuento) {}
+        List<EventoDemo> catalogo = List.of(
+            new EventoDemo("Noche Mia Demo", "Música y entretenimiento", 7, "Preventa Mia", "15"),
+            new EventoDemo("Noche Urbana", "Reggaetón y música urbana", 14, "Promo Grupo", "10"),
+            new EventoDemo("Retro Night", "Clásicos de los 80 y 90", 21, "Noche Retro", "12"),
+            new EventoDemo("Electro Experience", "Música electrónica", 28, "Early Access", "20"),
+            new EventoDemo("Latin Party", "Salsa, bachata y ritmos latinos", 35, "Ritmo Latino", "10")
+        );
+        for (EventoDemo dato : catalogo) {
+            LocalDate fechaEvento = hoy.plusDays(dato.dias());
+            EventoTematico evento = eventos.findAllByOrderByFechaAsc().stream()
+                    .filter(e -> dato.nombre().trim().equalsIgnoreCase(e.getNombre()))
+                    .findFirst().orElseGet(() -> {
+                        EventoTematico nuevo = new EventoTematico();
+                        nuevo.setNombre(dato.nombre().trim());
+                        nuevo.setTematica(dato.tematica());
+                        nuevo.setFecha(fechaEvento);
+                        nuevo.setPrecioEntrada(new BigDecimal("30.00"));
+                        nuevo.setEstado("Publicado");
+                        return eventos.save(nuevo);
+                    });
+            if (!campanas.existsByIdEventoAndNombreIgnoreCase(evento.getIdEvento(), dato.campana())) {
+                CampanaPromocional campana = new CampanaPromocional();
+                campana.setIdEvento(evento.getIdEvento());
+                campana.setNombre(dato.campana());
+                campana.setFechaInicio(hoy);
+                campana.setFechaFin(evento.getFecha());
+                campana.setDescuento(new BigDecimal(dato.descuento()));
+                campana.setComisionPorPromotor(new BigDecimal("5.00"));
+                campana.setEstado("Activa");
+                campanas.save(campana);
+            }
+        }
+        crearMesaSiFalta("Box", "Zona VIP A", 8);
+        crearMesaSiFalta("Box", "Zona VIP B", 10);
+        crearMesaSiFalta("Box", "Zona VIP C", 12);
+        crearMesaSiFalta("Mesa", "Zona central 01", 4);
+        crearMesaSiFalta("Mesa", "Zona central 02", 4);
+        crearMesaSiFalta("Mesa", "Terraza 01", 6);
+    }
+
+    private void crearMesaSiFalta(String tipo, String ubicacion, int capacidad) {
+        boolean existe = mesas.findAll().stream().anyMatch(m -> tipo.equals(m.getTipo())
+                && ubicacion.equals(m.getUbicacion()));
+        if (existe) return;
+        MesaBox mesa = new MesaBox();
+        mesa.setTipo(tipo);
+        mesa.setUbicacion(ubicacion);
+        mesa.setCapacidad(capacidad);
+        mesa.setEstado("Disponible");
+        mesas.save(mesa);
     }
 }

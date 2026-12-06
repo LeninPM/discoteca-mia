@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Recuperar contraseña</title></head>
+<body><main>
+<section class="card max-w-md mx-auto rounded-2xl border border-[#7A0F2B]/50 bg-base-100 p-7 shadow-2xl space-y-4">
+<a th:href="${personal} ? @{/personal} : @{/login}" class="link text-sm">← Volver al inicio de sesión</a>
+<h1 class="text-2xl font-extrabold">Recuperar contraseña</h1>
+<p class="text-sm leading-6 text-base-content/70">Para proteger tu cuenta, el restablecimiento requiere verificar tu identidad. Ingresa tu correo para identificar la cuenta y continuar con la verificación.</p>
+<form th:action="@{/usuarios/recuperar-contrasena}" method="post" class="space-y-4">
+<label class="form-control"><span class="label-text mb-2">Correo registrado</span><input class="input input-bordered w-full" type="email" name="correo" required maxlength="150" autocomplete="email"></label>
+<button class="btn btn-primary w-full" type="submit">Continuar</button>
+</form>
+<p class="text-xs text-base-content/60">No se modifica ninguna contraseña desde este formulario. La identidad debe verificarse antes de restablecer el acceso.</p>
+</section>
+</main></body></html>

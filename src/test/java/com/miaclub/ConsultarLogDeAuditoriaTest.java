@@ -26,7 +26,7 @@ class ConsultarLogDeAuditoriaTest {
     @Autowired ILogAuditoriaRepository logs;
 
     private final Usuario admin = new Usuario();
-    private final String hoy = LocalDate.now().toString();
+    private final String hoy = LocalDate.now(java.time.ZoneId.of("America/Lima")).toString();   // misma zona que el sistema
 
     @BeforeEach
     void preparar() {

@@ -142,7 +142,7 @@ class AbastecimientoTest {
         @Test
         void registraPendiente() throws Exception {
             mvc.perform(pedir(cerveza, "24")).andExpect(flash().attribute("ok", "Orden de compra registrada correctamente"));
-            OrdenCompra o = ordenes.findAll().getFirst();
+            OrdenCompra o = ordenes.findAll().get(0);
             assertThat(o.getEstado()).isEqualTo(OrdenCompra.PENDIENTE);
             assertThat(o.getDetalle()).singleElement().satisfies(l -> assertThat(l.getCantidad()).isEqualTo(24));
             assertThat(o.getTotal()).isEqualByComparingTo("240");
@@ -154,7 +154,7 @@ class AbastecimientoTest {
 
         @Test
         void soloElAdministradorGeneral() throws Exception {
-            mvc.perform(get("/abastecimiento/orden/actualizar").sessionAttr("usuario", almacen)).andExpect(redirectedUrl("/"));
+            mvc.perform(get("/abastecimiento/orden/actualizar").sessionAttr("usuario", almacen)).andExpect(redirectedUrl("/panel"));
         }
 
         @Test

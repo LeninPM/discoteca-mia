@@ -92,6 +92,6 @@ class RegistrarPadronDeInvitadosTest {
     void soloLoUsaUnPromotor() throws Exception {
         Usuario cajero = new Usuario();
         cajero.setRol("Cajero");
-        mvc.perform(post("/campanas/padron").sessionAttr("usuario", cajero)).andExpect(redirectedUrl("/"));
+        mvc.perform(post("/campanas/padron").sessionAttr("usuario", cajero)).andExpect(redirectedUrl("/panel"));
     }
 }

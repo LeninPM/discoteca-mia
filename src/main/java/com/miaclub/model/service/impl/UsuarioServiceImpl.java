@@ -56,6 +56,25 @@ public class UsuarioServiceImpl implements IUsuarioService {
         eventos.publishEvent(new OperacionRealizadaEvent("Registrar Usuario", usuario.getCorreo(), "Nuevo usuario con rol " + Usuario.CLIENTE));
     }
 
+    private boolean esRolPersonal(String rol) {
+        return "Encargado de Reservas".equals(rol) || "Seguridad".equals(rol);
+    }
+
+    private String generarCorreoPersonal(String nombres, String rol, Long idActual) {
+        String nombre = java.text.Normalizer.normalize(nombres.trim().toLowerCase(java.util.Locale.ROOT),
+                java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .split("\\s+")[0].replaceAll("[^a-z0-9._-]", "");
+        String cargo = "Encargado de Reservas".equals(rol) ? "reservas" : "seguridad";
+        String base = (nombre.isBlank() ? "trabajador" : nombre) + "_" + cargo;
+        String correo = base + "@discotecamia.test.com";
+        int consecutivo = 2;
+        while (usuarioRepository.findByCorreo(correo)
+                .filter(existente -> !existente.getIdUsuario().equals(idActual)).isPresent()) {
+            correo = base + consecutivo++ + "@discotecamia.test.com";
+        }
+        return correo;
+    }
+
     @Override
     public List<Usuario> listarUsuarios() {
         return usuarioRepository.findAllByOrderByCorreoAsc();
@@ -89,7 +108,13 @@ public class UsuarioServiceImpl implements IUsuarioService {
         if (esElMismo && (!dto.getRol().equals(usuario.getRol()) || !"Activo".equals(dto.getEstado()))) {
             throw new ReglaNegocioException("No puede cambiar su propio rol ni suspender su propia cuenta");
         }
+        String rolAnterior = usuario.getRol();
         mapper.actualizar(dto, usuario);   // Asignar privilegios del rol seleccionado y actualizar datos del usuario
+        // Cada trabajador tiene cuenta individual. Al convertir un cliente en personal se genera
+        // un correo único basado en nombre + cargo; no se comparten credenciales entre trabajadores.
+        if (esRolPersonal(usuario.getRol()) && !usuario.getRol().equals(rolAnterior)) {
+            usuario.setCorreo(generarCorreoPersonal(usuario.getNombres(), usuario.getRol(), usuario.getIdUsuario()));
+        }
         // [verificar] Ningún CUS da de alta promotores: se crea su registro la primera vez que recibe el rol
         if ("Promotor".equals(usuario.getRol()) && !promotorRepository.existsByIdUsuario(usuario.getIdUsuario())) {
             promotorRepository.save(promotorMapper.desdeUsuario(usuario));

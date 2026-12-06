@@ -6,6 +6,7 @@
     <form th:action="@{/acceso/boleto}" th:object="${criterio}" method="post"
           class="card bg-base-100 shadow p-6 space-y-4">
         <h1 class="text-2xl font-bold">Boleto de acceso</h1>
+        <input type="hidden" name="volver" th:value="${volver}">
         <div th:replace="~{fragments/campos :: campoTexto('codigo', 'Código', 'text')}"></div>
         <div class="flex gap-2 justify-end">
             <a th:href="@{/}" class="btn">Cancelar</a>
@@ -26,6 +27,9 @@
             <dt class="font-semibold">Precio</dt><dd th:text="|S/ ${boleto.precio}|"></dd>
             <dt class="font-semibold">Cliente</dt><dd th:text="|${boleto.nombreCliente} (DNI ${boleto.dniCliente})|"></dd>
         </dl>
+        <!-- Devuelve el código a Registrar Ingreso de Aforo -->
+        <a th:if="${volver == 'ingreso' and boleto.estado == 'Vigente'}" th:href="@{/acceso/ingreso(boletoODni=${boleto.codigoQR})}"
+           class="btn btn-primary btn-sm mt-4">Usar este boleto para el ingreso</a>
     </div>
 </main>
 </body>

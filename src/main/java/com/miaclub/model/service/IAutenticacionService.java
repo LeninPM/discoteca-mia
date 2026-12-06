@@ -2,7 +2,6 @@ package com.miaclub.model.service;
 
 import com.miaclub.model.dto.CambiarContrasenaDTO;
 import com.miaclub.model.dto.IniciarSesionDTO;
-import com.miaclub.model.dto.RecuperarContrasenaDTO;
 import com.miaclub.model.entity.Usuario;
 
 public interface IAutenticacionService {
@@ -12,9 +11,7 @@ public interface IAutenticacionService {
 
     void cambiarContrasena(CambiarContrasenaDTO dto, Long idUsuario);
 
-    /** Recuperar Contraseña, formulario "Recuperar contraseña". */
-    void enviarCodigo(RecuperarContrasenaDTO dto);
-
-    /** Recuperar Contraseña, formulario "Verificar código". */
-    void restablecerContrasena(RecuperarContrasenaDTO dto, String correo);
+    /** Restablecimiento asistido: solo el Administrador de Sistemas puede solicitarlo. */
+    void restablecerContrasenaPorAdministrador(Long idUsuario, String nuevaContrasena,
+                                                String confirmarContrasena, String administrador);
 }

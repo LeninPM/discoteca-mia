@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Entity
 @Table(name = "tblLogAuditoria")
@@ -27,6 +28,6 @@ public class LogAuditoria {
         this.usuario = usuario;
         this.operacion = operacion;
         this.detalle = detalle;
-        this.fecha = LocalDateTime.now();
+        this.fecha = LocalDateTime.now(ZoneId.of("America/Lima"));
     }
 }

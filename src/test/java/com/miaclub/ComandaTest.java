@@ -163,7 +163,7 @@ class ComandaTest {
             mvc.perform(agregar(cerveza, "1"));   // se suma al mismo producto
             mvc.perform(post("/comanda/formulario").session(sesion).sessionAttr("usuario", bartender))
                     .andExpect(flash().attribute("ok", "Comanda registrada correctamente"));
-            ComandaPedido c = comandas.findAll().getFirst();
+            ComandaPedido c = comandas.findAll().get(0);
             assertThat(c.getTotal()).isEqualByComparingTo("36.00");   // 3 x S/ 12
             assertThat(c.getEstado()).isEqualTo(ComandaPedido.PENDIENTE);
             assertThat(productos.findById(cerveza.getIdProducto()).orElseThrow().getStockActual()).isEqualTo(7);
@@ -243,7 +243,7 @@ class ComandaTest {
             mvc.perform(pagar(c, "Efectivo", "50"))
                     .andExpect(flash().attribute("ok", "Transacción registrada correctamente"))
                     .andExpect(flash().attribute("detalle", containsString("vuelto S/ 26.00")));
-            assertThat(transacciones.findAll().getFirst().getMonto()).isEqualByComparingTo("24.00");   // se guarda lo cobrado
+            assertThat(transacciones.findAll().get(0).getMonto()).isEqualByComparingTo("24.00");   // se guarda lo cobrado
             assertThat(comandas.findById(c.getIdComanda()).orElseThrow().getEstado()).isEqualTo(ComandaPedido.LIQUIDADA);
             // un segundo clic ya no cobra otra vez
             mvc.perform(pagar(c, "Efectivo", "50")).andExpect(flash().attribute("error", "La comanda ya fue liquidada"));
@@ -317,7 +317,7 @@ class ComandaTest {
         @Test
         void soloLoUsaElCajero() throws Exception {
             mvc.perform(post("/comanda/comprobante").sessionAttr("usuario", bartender))
-                    .andExpect(redirectedUrl("/"))
+                    .andExpect(redirectedUrl("/panel"))
                     .andExpect(content().string(not(containsString("Boleta"))));
         }
     }

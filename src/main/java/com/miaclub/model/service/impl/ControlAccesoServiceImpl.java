@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -85,7 +86,7 @@ public class ControlAccesoServiceImpl implements IControlAccesoService {
     @Transactional
     public RegistroAcceso registrarIngreso(RegistrarIngresoDeAforoDTO dto, String usuario) {
         // Buscar boleto de acceso: por código, o por DNI (boleto vigente del evento más próximo que no haya pasado)
-        LocalDate hoy = LocalDate.now();
+        LocalDate hoy = LocalDate.now(ZoneId.of("America/Lima"));
         String texto = dto.getBoletoODni().trim();
         BoletoAcceso boleto = boletoMapper.esDni(texto)
                 ? boletoRepository.buscarVigentesPorDni(texto, hoy).stream().findFirst().orElse(null)

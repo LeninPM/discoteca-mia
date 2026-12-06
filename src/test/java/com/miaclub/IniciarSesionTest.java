@@ -59,7 +59,7 @@ class IniciarSesionTest {
 
     @Test
     void camposVaciosMuestranMensaje() throws Exception {
-        mvc.perform(post("/login"))
+        mvc.perform(post("/personal"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Complete los campos obligatorios")))
                 .andExpect(request().sessionAttributeDoesNotExist("usuario"));
@@ -67,15 +67,15 @@ class IniciarSesionTest {
 
     @Test
     void laContrasenaNoVuelveEnLaPagina() throws Exception {
-        mvc.perform(post("/login").param("contrasena", clave))
+        mvc.perform(post("/personal").param("contrasena", clave))
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString(clave))));
     }
 
     @Test
     void contrasenaIncorrectaMuestraCredencialesIncorrectas() throws Exception {
-        mvc.perform(post("/login").param("correo", "ana@miaclub.test").param("contrasena", "otra-clave"))
-                .andExpect(redirectedUrl("/login"))
+        mvc.perform(post("/personal").param("correo", "ana@miaclub.test").param("contrasena", "otra-clave"))
+                .andExpect(redirectedUrl("/personal"))
                 .andExpect(flash().attribute("error", "Credenciales incorrectas"))
                 .andExpect(request().sessionAttributeDoesNotExist("usuario"));
         assertThat(logs.count()).isZero();
@@ -83,16 +83,16 @@ class IniciarSesionTest {
 
     @Test
     void correoNoRegistradoMuestraElMismoMensaje() throws Exception {
-        mvc.perform(post("/login").param("correo", "nadie@miaclub.test").param("contrasena", clave))
-                .andExpect(redirectedUrl("/login"))
+        mvc.perform(post("/personal").param("correo", "nadie@miaclub.test").param("contrasena", clave))
+                .andExpect(redirectedUrl("/personal"))
                 .andExpect(flash().attribute("error", "Credenciales incorrectas"));
     }
 
     @Test
     void credencialesCorrectasAbrenSesionYQuedaEnElLog() throws Exception {
         MockHttpSession sesion = new MockHttpSession();
-        mvc.perform(post("/login").session(sesion).param("correo", "ana@miaclub.test").param("contrasena", clave))
-                .andExpect(redirectedUrl("/"))
+        mvc.perform(post("/personal").session(sesion).param("correo", "ana@miaclub.test").param("contrasena", clave))
+                .andExpect(redirectedUrl("/panel"))
                 .andExpect(flash().attribute("ok", "Bienvenido usuario"));
 
         Usuario enSesion = (Usuario) sesion.getAttribute("usuario");
@@ -109,12 +109,12 @@ class IniciarSesionTest {
         Usuario u = usuarios.findByCorreo("ana@miaclub.test").orElseThrow();
         u.setEstado("Suspendido");
         usuarios.save(u);
-        mvc.perform(post("/login").param("correo", "ana@miaclub.test").param("contrasena", clave))
-                .andExpect(redirectedUrl("/login"))
+        mvc.perform(post("/personal").param("correo", "ana@miaclub.test").param("contrasena", clave))
+                .andExpect(redirectedUrl("/personal"))
                 .andExpect(flash().attribute("error", "El usuario está suspendido"))
                 .andExpect(request().sessionAttributeDoesNotExist("usuario"));
         // con la contraseña equivocada no se revela que está suspendido
-        mvc.perform(post("/login").param("correo", "ana@miaclub.test").param("contrasena", "otra-clave"))
+        mvc.perform(post("/personal").param("correo", "ana@miaclub.test").param("contrasena", "otra-clave"))
                 .andExpect(flash().attribute("error", "Credenciales incorrectas"));
     }
 
@@ -127,16 +127,16 @@ class IniciarSesionTest {
     @Test
     void sinSesionVuelveAlLogin() throws Exception {
         mvc.perform(get("/reservas/abono")).andExpect(redirectedUrl("/login"));
-        mvc.perform(get("/")).andExpect(redirectedUrl("/login"));
+        mvc.perform(get("/")).andExpect(status().isOk());
     }
 
     @Test
     void menuPrincipalSegunElRol() throws Exception {
-        mvc.perform(get("/").sessionAttr("usuario", conRol("Encargado de Reservas")))
+        mvc.perform(get("/panel").sessionAttr("usuario", conRol("Encargado de Reservas")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Registrar abono")))
                 .andExpect(content().string(containsString("Ana (Encargado de Reservas)")));
-        mvc.perform(get("/").sessionAttr("usuario", conRol("Bartender")))
+        mvc.perform(get("/panel").sessionAttr("usuario", conRol("Bartender")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString("Registrar abono"))));
     }
@@ -144,7 +144,7 @@ class IniciarSesionTest {
     @Test
     void unRolSinPermisoNoEntraALaPantalla() throws Exception {
         mvc.perform(get("/reservas/abono").sessionAttr("usuario", conRol("Bartender")))
-                .andExpect(redirectedUrl("/"))
+                .andExpect(redirectedUrl("/panel"))
                 .andExpect(flash().attribute("error", "No tiene permiso para esta opción"));
     }
 
@@ -152,7 +152,7 @@ class IniciarSesionTest {
     void cerrarSesionTerminaLaSesion() throws Exception {
         MockHttpSession sesion = new MockHttpSession();
         sesion.setAttribute("usuario", conRol("Bartender"));
-        mvc.perform(post("/logout").session(sesion)).andExpect(redirectedUrl("/login"));
+        mvc.perform(post("/logout").session(sesion)).andExpect(redirectedUrl("/"));
         assertThat(sesion.isInvalid()).isTrue();
     }
 

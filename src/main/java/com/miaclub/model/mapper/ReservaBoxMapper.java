@@ -5,6 +5,7 @@ import com.miaclub.model.entity.ReservaBox;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Component
 public class ReservaBoxMapper {
@@ -18,7 +19,7 @@ public class ReservaBoxMapper {
         reserva.setDniCliente(dto.getDniCliente().trim());
         reserva.setCelularCliente(dto.getCelularCliente().trim());
         reserva.setNumeroPersonas(dto.getNumeroPersonas());
-        reserva.setFechaReserva(LocalDateTime.now());
+        reserva.setFechaReserva(LocalDateTime.now(ZoneId.of("America/Lima")));
         reserva.setEstado("Confirmada");   // [verificar] estado inicial
         return reserva;
     }

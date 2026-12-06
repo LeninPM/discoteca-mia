@@ -87,7 +87,7 @@ class RegistrarReservaTest {
         mvc.perform(reserva(4, abono.getIdComprobante()))
                 .andExpect(redirectedUrl("/reservas/registrar"))
                 .andExpect(flash().attribute("ok", "Reserva registrada correctamente"));
-        Long idReserva = reservas.findAll().getFirst().getIdReserva();
+        Long idReserva = reservas.findAll().get(0).getIdReserva();
         assertThat(abonos.findById(abono.getIdComprobante()).orElseThrow().getIdReserva()).isEqualTo(idReserva);
         assertThat(mesas.findById(mesa.getIdMesaBox()).orElseThrow().getEstado()).isEqualTo("Reservada");
     }

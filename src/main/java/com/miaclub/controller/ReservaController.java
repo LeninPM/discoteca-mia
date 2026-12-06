@@ -22,8 +22,15 @@ public class ReservaController {
     }
 
     @GetMapping
-    public String formulario(@SessionAttribute("usuario") Usuario usuario, Model model) {
+    public String formulario(@SessionAttribute("usuario") Usuario usuario, Model model,
+                             @RequestParam(required = false) Long idEvento,
+                             @RequestParam(required = false) Long idMesaBox,
+                             @RequestParam(required = false) Long idComprobante) {
         RegistrarReservaDTO dto = new RegistrarReservaDTO();
+        // Datos que devuelven los CUS incluidos: Consultar Disponibilidad (evento y box/mesa) y Registrar Abono
+        dto.setIdEvento(idEvento);
+        dto.setIdMesaBox(idMesaBox);
+        dto.setIdComprobante(idComprobante);
         if (Usuario.CLIENTE.equals(usuario.getRol())) {   // el cliente reserva para sí mismo: sus datos ya están en su cuenta
             dto.setNombreCliente(usuario.getNombres());
             dto.setDniCliente(usuario.getDni());

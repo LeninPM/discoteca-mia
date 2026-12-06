@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
+<head><title>Iniciar sesión</title></head>
+<body>
+<main>
+    <form th:action="@{${accionLogin}}" th:object="${credenciales}" method="post"
+          class="login-card card bg-base-100 shadow-2xl p-7 sm:p-8 space-y-5 max-w-md mx-auto rounded-2xl border border-[#7A0F2B]/50">
+        <a th:href="@{/}" class="text-sm link">← Volver a Mia Club</a>
+        <h1 class="text-3xl font-extrabold tracking-tight" th:text="${personal} ? 'Acceso al personal' : 'Iniciar sesión'">Iniciar sesión</h1>
+        <p class="text-sm leading-6 text-[#B8BCC8]" th:text="${personal} ? 'Ingresa con las credenciales de tu cuenta autorizada.' : 'Ingresa a tu cuenta para realizar una reserva.'"></p>
+        <div th:replace="~{fragments/campos :: campoTexto('correo', 'Correo', 'text')}"></div>
+        <div th:replace="~{fragments/campos :: campoTexto('contrasena', 'Contraseña', 'password')}"></div>
+        <div class="flex justify-between items-center">
+            <a th:href="@{/usuarios/recuperar-contrasena}" class="link text-sm underline underline-offset-4">¿Olvidaste tu contraseña?</a>
+            <button type="submit" class="btn btn-primary">Iniciar sesión</button>
+        </div>
+        <p th:if="${!personal}" class="text-sm text-center">¿No tienes cuenta? <a th:href="@{/usuarios/registro}" class="link">Regístrate</a></p>
+    </form>
+<style>
+body{background:radial-gradient(ellipse at 18% 18%,rgba(122,15,43,.30),transparent 38%),radial-gradient(ellipse at 82% 78%,rgba(30,107,255,.16),transparent 34%),linear-gradient(135deg,#090A10,#17111B 55%,#0A0D18)!important}
+.login-card{backdrop-filter:blur(18px);background:linear-gradient(145deg,rgba(27,29,41,.96),rgba(15,16,25,.97));box-shadow:0 24px 70px rgba(0,0,0,.42)}
+.login-card input{border:1px solid rgba(255,255,255,.14);background:#252936}.login-card input:focus{outline:2px solid rgba(30,107,255,.65);outline-offset:1px}
+</style>
+</main>
+</body>
+</html>

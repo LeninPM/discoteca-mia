@@ -27,14 +27,16 @@ public class ControlAccesoController {
     // ---------- Consultar Boleto de Acceso ----------
 
     @GetMapping("/boleto")
-    public String boleto(Model model) {
+    public String boleto(Model model, @RequestParam(required = false) String volver) {
         model.addAttribute("criterio", new ConsultarBoletoDeAccesoDTO());
+        model.addAttribute("volver", volver);           // "ingreso" si lo invocó Registrar Ingreso de Aforo (<<include>>)
         return vistaBoleto(model);
     }
 
     @PostMapping("/boleto")
     public String buscarBoleto(@Valid @ModelAttribute("criterio") ConsultarBoletoDeAccesoDTO dto, BindingResult errores,
-                               Model model) {
+                               Model model, @RequestParam(required = false) String volver) {
+        model.addAttribute("volver", volver);
         if (!errores.hasErrors()) {                        // ¿Campo "Código" vacío? -> no
             model.addAttribute("boleto", accesoService.consultarBoleto(dto));   // datos y estado en etiquetas
         }
@@ -71,8 +73,10 @@ public class ControlAccesoController {
     // ---------- Registrar Ingreso de Aforo ----------
 
     @GetMapping("/ingreso")
-    public String ingreso(Model model) {
-        model.addAttribute("ingreso", new RegistrarIngresoDeAforoDTO());
+    public String ingreso(Model model, @RequestParam(required = false) String boletoODni) {
+        RegistrarIngresoDeAforoDTO dto = new RegistrarIngresoDeAforoDTO();
+        dto.setBoletoODni(boletoODni);                  // código que devuelve Consultar Boleto de Acceso
+        model.addAttribute("ingreso", dto);
         return "acceso/ingreso";
     }
 

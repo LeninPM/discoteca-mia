@@ -65,7 +65,7 @@ class RegistrarEventoTematicoTest {
     void registraYPasaAlEnvioDeInformacion() throws Exception {
         mvc.perform(evento(LocalDate.now().plusDays(5)))
                 .andExpect(flash().attribute("ok", "Evento temático registrado correctamente"))
-                .andExpect(redirectedUrl("/eventos/envio?idEvento=" + eventos.findAll().getFirst().getIdEvento()));
-        assertThat(eventos.findAll().getFirst().getEstado()).isEqualTo("Programado");
+                .andExpect(redirectedUrl("/eventos/envio?idEvento=" + eventos.findAll().get(0).getIdEvento()));
+        assertThat(eventos.findAll().get(0).getEstado()).isEqualTo("Programado");
     }
 }

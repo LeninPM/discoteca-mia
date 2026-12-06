@@ -62,7 +62,7 @@ src/main/java/com/miaclub/
   observer/            OBSERVER    LogAuditoriaObserver
   strategy/            STRATEGY    MetodoPagoStrategy y sus implementaciones
 src/main/resources/
-  templates/           VIEW        layout.html, fragments/campos.html, login.html, <módulo>/<pantalla>.html
+  view/                VIEW        layout.html, fragments/campos.html, login.html, <módulo>/<pantalla>.html
   application.properties
 ```
 
@@ -83,7 +83,7 @@ Ejemplo con "Registrar Reclamo":
    - Si el CUS registra o actualiza datos, al final se publica `new OperacionRealizadaEvent(...)`.
 6. **Controlador**: `@GetMapping` muestra el formulario y `@PostMapping` lo procesa. Los dos van en la **misma ruta**, porque así ManejadorErrores puede volver a la pantalla. Si el CUS registra datos, el usuario del log se toma con `@SessionAttribute("usuario") Usuario usuario`.
 7. **Permiso**: se agrega la ruta y los roles (actores del modelo de CUS) en `PERMISOS` de `SesionInterceptor`. Sin esa línea, nadie puede entrar a la pantalla.
-8. **Plantilla** `templates/<módulo>/<pantalla>.html`, usando `layout` y los fragmentos de `fragments/campos.html`. Se agrega el enlace en el menú de `layout.html` con `th:if="${@sesionInterceptor.puedeVer(session.usuario, '/ruta')}"`.
+8. **Plantilla** `view/<módulo>/<pantalla>.html`, usando `layout` y los fragmentos de `fragments/campos.html`. Se agrega el enlace en el menú de `layout.html` con `th:if="${@sesionInterceptor.puedeVer(session.usuario, '/ruta')}"`.
 9. **Prueba** que siga el DAS: campos vacíos, cada regla y el camino correcto. Las peticiones llevan `.sessionAttr("usuario", usuarioConRol)`.
 
 Los nombres de clases, botones y mensajes tienen que ser **los mismos** de los diagramas de componentes y de los DAS.

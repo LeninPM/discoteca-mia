@@ -64,7 +64,7 @@ class GestionarUsuarioTest {
     void soloElAdministradorDeSistemasEntra() throws Exception {
         Usuario cajero = new Usuario();
         cajero.setRol("Cajero");
-        mvc.perform(get("/usuarios/gestion").sessionAttr("usuario", cajero)).andExpect(redirectedUrl("/"));
+        mvc.perform(get("/usuarios/gestion").sessionAttr("usuario", cajero)).andExpect(redirectedUrl("/panel"));
     }
 
     @Test

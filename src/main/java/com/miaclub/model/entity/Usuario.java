@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
-import java.time.LocalDateTime;
 import java.util.List;
 
 /** Cuenta de acceso al sistema (clase Usuario del diagrama de clases). Se guarda en la sesión al iniciar sesión. */
@@ -21,10 +20,9 @@ public class Usuario implements Serializable {
      */
     public static final String CLIENTE = "Usuario";
 
-    /** Actores que heredan de Usuario en el modelo de CUS v6, más el cliente (cuadro combinado "Rol"). */
-    public static final List<String> ROLES = List.of("Administrador General", "Administrador de Eventos",
-            "Administrador de Sistemas", "Encargado de Almacén", "Encargado de Reservas", "Seguridad",
-            "Cajero", "Bartender", "Promotor", CLIENTE);
+    /** Roles habilitados en el alcance acordado del sistema. */
+    public static final List<String> ROLES = List.of(
+            "Administrador de Sistemas", "Encargado de Reservas", "Seguridad", CLIENTE);
 
     /** [verificar los valores] Gestionar Usuario: activar o suspender cuentas. */
     public static final List<String> ESTADOS = List.of("Activo", "Suspendido");
@@ -50,9 +48,4 @@ public class Usuario implements Serializable {
     /** Nombre del actor: Cajero, Seguridad, etc. [verificar] No está en el diagrama de clases, pero el DAS pide "menú según el rol". */
     private String rol;
 
-    /** Recuperar Contraseña: código de verificación (cifrado con BCrypt) y hasta cuándo vale. */
-    private String codigoRecuperacion;
-    private LocalDateTime codigoVence;
-    /** Intentos fallidos con el código actual; al llegar al máximo el código se anula. */
-    private Integer intentosCodigo;
 }

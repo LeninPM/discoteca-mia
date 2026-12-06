@@ -6,6 +6,7 @@ import com.miaclub.strategy.ResultadoPago;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 /** Convierte DTO en entidad, para que el servicio solo tenga reglas de negocio. */
 @Component
@@ -16,7 +17,7 @@ public class ComprobanteAdelantoMapper {
         abono.setMonto(dto.getMonto());
         abono.setMedioPago(dto.getMedioPago());
         abono.setNumeroOperacion(resultado.numeroOperacion());
-        abono.setFecha(LocalDateTime.now());
+        abono.setFecha(LocalDateTime.now(ZoneId.of("America/Lima")));
         return abono;
     }
 

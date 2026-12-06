@@ -7,6 +7,7 @@ import com.miaclub.model.entity.RegistroInvitados;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Component
 public class RegistroAccesoMapper {
@@ -23,7 +24,7 @@ public class RegistroAccesoMapper {
         ingreso.setIdInvitado(invitado == null ? null : invitado.getIdInvitado());
         ingreso.setDni(boleto.getDniCliente());
         ingreso.setNombreCliente(boleto.getNombreCliente());
-        ingreso.setFechaHoraIngreso(LocalDateTime.now());
+        ingreso.setFechaHoraIngreso(LocalDateTime.now(ZoneId.of("America/Lima")));
         ingreso.setAforoActual((int) aforoActual);
         return ingreso;
     }

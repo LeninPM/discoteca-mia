@@ -75,7 +75,7 @@ class CampanaPromocionalTest {
         void registra() throws Exception {
             mvc.perform(registrar("Verano", hoy, hoy.plusDays(30)))
                     .andExpect(flash().attribute("ok", "Campaña registrada correctamente"));
-            assertThat(campanas.findAll().getFirst().getEstado()).isEqualTo("Activa");
+            assertThat(campanas.findAll().get(0).getEstado()).isEqualTo("Activa");
         }
     }
 

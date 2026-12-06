@@ -25,7 +25,10 @@ Responde y comenta en español.
 - `model/mapper/`: `<Entidad>Mapper` (`@Component`), conversión DTO ↔ entidad.
 - `model/evento/OperacionRealizadaEvent` y `observer/LogAuditoriaObserver`: patrón Observer para `tblLogAuditoria`.
 - `strategy/`: `MetodoPagoStrategy` y sus implementaciones. Patrón Strategy; se usa solo en los CUS de pago.
-- `templates/<módulo>/<pantalla>.html` usando `layout.html` y `fragments/campos.html`.
+- `src/main/resources/view/<módulo>/<pantalla>.html` (carpeta **view**, igual al paquete VIEW; pedido del profesor) usando `layout.html` y `fragments/campos.html`. CSS e imágenes en `static/`.
+- `security/`: `SecurityConfig` y `SessionUsuarioAuthenticationFilter` (Spring Security); `controller/SesionInterceptor` filtra pantallas por rol.
+
+**Regla del profesor:** todo archivo del código debe estar en su diagrama de componentes y todo componente del diagrama debe existir en el código, con el mismo nombre (sin ñ). **Relaciones <<include>>:** el formulario del CUS base tiene un botón que abre la pantalla del CUS incluido (`?volver=<base>`) y esta devuelve el dato elegido por parámetros (ver `IncludeTest`).
 
 Patrones permitidos: MVC, Service Layer, Repository, DTO con Mapper, Observer y Strategy.
 **No** agregar Facade, Factory, Singleton propio ni otros patrones sin que el grupo lo pida.

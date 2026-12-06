@@ -6,6 +6,7 @@
     <form th:action="@{/reservas/disponibilidad}" th:object="${criterio}" method="post"
           class="card bg-base-100 shadow p-6 space-y-4">
         <h1 class="text-2xl font-bold">Disponibilidad de boxes y mesas</h1>
+        <input type="hidden" name="volver" th:value="${volver}">
         <div th:replace="~{fragments/campos :: comboId('idEvento', 'Evento', ${eventos})}"></div>
         <div class="flex gap-2 justify-end">
             <a th:href="@{/}" class="btn">Cancelar</a>
@@ -17,7 +18,7 @@
     <div th:if="${disponibles != null}" class="card bg-base-100 shadow p-6 overflow-x-auto">
         <h2 class="text-xl font-bold mb-2">Disponibles</h2>
         <table class="table table-zebra">
-            <thead><tr><th>Código</th><th>Tipo</th><th>Ubicación</th><th>Capacidad</th><th>Estado</th></tr></thead>
+            <thead><tr><th>Código</th><th>Tipo</th><th>Ubicación</th><th>Capacidad</th><th>Estado</th><th th:if="${volver == 'reserva'}"></th></tr></thead>
             <tbody>
             <tr th:each="m : ${disponibles}">
                 <td th:text="${m.idMesaBox}"></td>
@@ -25,6 +26,11 @@
                 <td th:text="${m.ubicacion}"></td>
                 <td th:text="${m.capacidad}"></td>
                 <td><span th:replace="~{fragments/campos :: estado(${m.estado})}"></span></td>
+                <!-- Devuelve el evento y el box/mesa a Registrar Reserva -->
+                <td th:if="${volver == 'reserva'}">
+                    <a th:href="@{/reservas/registrar(idEvento=${criterio.idEvento}, idMesaBox=${m.idMesaBox})}"
+                       class="btn btn-primary btn-xs">Reservar este</a>
+                </td>
             </tr>
             </tbody>
         </table>

@@ -35,6 +35,8 @@ public class ManejadorErrores {
 
     private String volver(HttpServletRequest request, String mensaje) {
         RequestContextUtils.getOutputFlashMap(request).put("error", mensaje);
-        return "redirect:" + request.getRequestURI();
+        String volver = request.getParameter("volver");     // pantalla que invocó el <<include>>
+        boolean valido = volver != null && volver.matches("[a-z]+");
+        return "redirect:" + request.getRequestURI() + (valido ? "?volver=" + volver : "");
     }
 }

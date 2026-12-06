@@ -84,7 +84,7 @@ class ReservaClienteTest {
                 .andExpect(flash().attribute("ok", "Usuario registrado correctamente"));
         assertThat(usuarios.findByCorreo("ana@cliente.test").orElseThrow().getRol()).isEqualTo(Usuario.CLIENTE);
         mvc.perform(post("/login").param("correo", "ana@cliente.test").param("contrasena", "unaClaveSegura1"))
-                .andExpect(redirectedUrl("/"))
+                .andExpect(redirectedUrl("/panel"))
                 .andExpect(flash().attribute("ok", "Bienvenido usuario"));
     }
 
@@ -96,11 +96,11 @@ class ReservaClienteTest {
         mvc.perform(get("/reservas/registrar").sessionAttr("usuario", ana)).andExpect(status().isOk());
         for (String ruta : new String[]{"/reservas/estado-mesa", "/usuarios/gestion", "/comanda/liquidar", "/acceso/ingreso"}) {
             mvc.perform(get(ruta).sessionAttr("usuario", ana))
-                    .andExpect(redirectedUrl("/"))
+                    .andExpect(redirectedUrl("/panel"))
                     .andExpect(flash().attribute("error", "No tiene permiso para esta opción"));
         }
-        mvc.perform(get("/").sessionAttr("usuario", ana))
-                .andExpect(content().string(containsString("Registrar reserva")))
+        mvc.perform(get("/panel").sessionAttr("usuario", ana))
+                .andExpect(content().string(containsString("Gestión de reservas")))
                 .andExpect(content().string(not(containsString("Estado de mesas"))));
     }
 
@@ -121,7 +121,7 @@ class ReservaClienteTest {
         mvc.perform(post("/reservas/abono").sessionAttr("usuario", ana)
                         .param("monto", "100").param("medioPago", "Efectivo"))
                 .andExpect(flash().attribute("ok", "Abono registrado correctamente"));
-        assertThat(abonos.findAll().getFirst().getIdUsuario()).isEqualTo(101L);
+        assertThat(abonos.findAll().get(0).getIdUsuario()).isEqualTo(101L);
     }
 
     @Test
@@ -137,7 +137,7 @@ class ReservaClienteTest {
         ComprobanteAdelanto propio = abonoDe(101L);
         mvc.perform(reserva(cliente(101, "Ana", "45678901"), propio.getIdComprobante()))
                 .andExpect(flash().attribute("ok", "Reserva registrada correctamente"));
-        ReservaBox r = reservas.findAll().getFirst();
+        ReservaBox r = reservas.findAll().get(0);
         assertThat(r.getIdUsuario()).isEqualTo(101L);
         assertThat(r.getDniCliente()).isEqualTo("45678901");
         assertThat(mesas.findById(mesa.getIdMesaBox()).orElseThrow().getEstado()).isEqualTo("Reservada");

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<!-- Diseño común: se escribe una sola vez. Cada pantalla solo pone su título y su <main>.
+     Estilo: sistema de diseño de Stitch (diseno/stitch/sistema-de-diseno.md), aplicado como tema "mia" de daisyUI. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:fragment="pagina(titulo, contenido)" data-theme="mia">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${titulo}">Mia Club Chosica</title>
+    <link rel="icon" type="image/png" th:href="@{/img/logo-mia.png}">
+    <!-- Tailwind CSS + daisyUI por CDN (sin instalar nada) -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Tipografías e íconos del sistema de diseño -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+    <style>
+        /* Paleta solicitada: negro azulado, guinda, rojo intenso y azul eléctrico. */
+        [data-theme="mia"] {
+            color-scheme: dark;
+            --color-base-100: #1A1F2B;          /* tarjetas y paneles */
+            --color-base-200: #10131C;          /* fondo principal */
+            --color-base-300: #303849;          /* campos y cabeceras */
+            --color-base-content: #FFFFFF;
+            --color-primary: #C8102E;
+            --color-primary-content: #FFFFFF;
+            --color-secondary: #1E6BFF;
+            --color-secondary-content: #FFFFFF;
+            --color-accent: #7A0F2B;
+            --color-accent-content: #FFFFFF;
+            --color-neutral: #2A2D36;
+            --color-neutral-content: #FFFFFF;
+            --color-info: #1E6BFF;
+            --color-info-content: #FFFFFF;
+            --color-success: #34D399;
+            --color-success-content: #0A0A0F;
+            --color-warning: #FFDE00;
+            --color-warning-content: #0A0A0F;
+            --color-error: #C8102E;
+            --color-error-content: #0A0A0F;
+            --radius-selector: 0.5rem;
+            --radius-field: 0.5rem;
+            --radius-box: 0.75rem;
+            --size-selector: 0.25rem;
+            --size-field: 0.25rem;
+            --border: 1px;
+            --depth: 0;
+            --noise: 0;
+            --muted: #B8BCC8;
+            --outline: #3D414D;
+            --outline-variant: #2A2D36;
+        }
+        body { font-family: "Montserrat", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+        h1, h2, h3, .font-titular { font-family: "Montserrat", system-ui, sans-serif; letter-spacing: -0.25px; }
+        h1 { font-weight: 800; }
+        code, .font-mono, .codigo { font-family: "Spline Sans Mono", ui-monospace, monospace; }
+        .material-symbols-outlined { font-size: 20px; line-height: 1; vertical-align: middle; user-select: none; }
+
+        /* Tarjetas: capa tonal y borde fino, sin sombras (sistema de diseño) */
+        .card { border: 1px solid var(--outline-variant); }
+        .card.shadow, .shadow { box-shadow: none; }
+
+        /* Campos: fondo #2A2D36, borde #3D414D y rojo al enfocar */
+        .input, .select, .textarea { background-color: #2A2D36; border-color: var(--outline); }
+        .input:focus, .input:focus-within, .select:focus, .select:focus-within, .textarea:focus {
+            border-color: var(--color-primary); outline: 2px solid color-mix(in oklab, var(--color-primary) 35%, transparent); outline-offset: 0;
+        }
+        .input-error, .select-error, .textarea-error { border-color: var(--color-error); }
+        .label-text { font-weight: 600; font-size: 0.875rem; }
+
+        /* Botones: el secundario es de contorno */
+        .btn { font-weight: 600; transition: background-color 120ms ease-out, border-color 120ms ease-out; }
+        .btn:not(.btn-primary):not(.btn-ghost):not(.btn-error):not(.btn-success):not(.btn-warning) {
+            background-color: transparent; border-color: var(--outline); color: #FFFFFF;
+        }
+        .btn:not(.btn-primary):not(.btn-ghost):hover { background-color: #2A2D36; }
+        .btn-primary:hover { background-color: #7A0F2B; border-color: #7A0F2B; }
+
+        /* Grillas: cabecera tonal y filas con separador */
+        .table { font-size: 0.875rem; }
+        .table thead tr { background-color: #2A2D36; }
+        .table thead th { color: var(--muted); font-weight: 600; font-size: 0.75rem; }
+        .table :where(tr) { border-color: var(--outline-variant); }
+        .table-zebra tbody tr:nth-child(even) { background-color: #1A1F2B; }
+        .table tbody tr:hover { background-color: #2A2D36; }
+
+        /* Avisos: contenedor oscuro, borde y texto del color del estado (con ícono) */
+        .alert { border-width: 1px; font-weight: 500; box-shadow: none; }
+        .alert-success { background: #052E16; border-color: #34D399; color: #DCFCE7; }
+        .alert-error   { background: #3A0A16; border-color: #C8102E; color: #FFFFFF; }
+        .alert-warning { background: #211B00; border-color: #FFDE00; color: #FFF1B9; }
+
+        /* Insignias de estado */
+        .badge { font-weight: 600; border-width: 1px; }
+        .badge-success { background: #052E16; color: #34D399; border-color: #34D399; }
+        .badge-error   { background: #3A0A16; color: #FF8A80; border-color: #C8102E; }
+        .badge-warning { background: #211B00; color: #FFDE00; border-color: #FFDE00; }
+        .badge-neutral { background: #2A2D36; color: #B8BCC8; border-color: #3D414D; }
+
+        .link { color: var(--color-secondary); }
+        .card { border: 1px solid rgba(200,16,46,.22); box-shadow: 0 12px 30px rgba(0,0,0,.16); }
+        input, select, textarea { background-color: #252C3A !important; border-color: #41495A !important; }
+        .menu-opcion:hover, .menu-modulo > summary:hover { background-color: #303849; }
+
+        /* Barra lateral por módulos */
+        .menu-modulo > summary { list-style: none; }
+        .lista-opciones { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 6px 14px; padding-left: 12px; border-left: 1px solid var(--outline-variant); }
+        .menu-modulo > summary::-webkit-details-marker { display: none; }
+        .menu-modulo[open] > summary .chevron { transform: rotate(0deg); }
+        .menu-modulo > summary .chevron { transform: rotate(-90deg); transition: transform 120ms ease-out; }
+        .menu-modulo.activo > summary { background-color: var(--color-primary); color: #FFFFFF; }
+        .menu-opcion.activo { background-color: #2A2D36; color: #FFFFFF; font-weight: 600; box-shadow: inset 2px 0 0 var(--color-primary); }
+
+        @media print {   /* Imprimir comprobante: solo el contenido */
+            aside, header, .no-imprimir { display: none !important; }
+            body, .card { background: #fff !important; color: #000 !important; border-color: #ccc !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-base-200 text-base-content">
+
+<!-- Sin sesión (login, registro, gestión de contraseñas): pantalla centrada con la marca -->
+<div th:if="${session.usuario == null}" class="min-h-screen flex flex-col items-center justify-center px-4 py-10">
+    <div class="flex flex-col items-center gap-3 mb-8">
+        <img th:src="@{/img/logo-mia.png}" alt="Logo Mia Club Chosica" class="w-20 h-20 rounded-full border border-[#2A2D36]">
+        <div class="text-center">
+            <p class="font-titular text-2xl font-extrabold">Mia Club Chosica</p>
+            <p class="text-sm text-secondary font-medium">Acceso seguro a Mia Club</p>
+        </div>
+    </div>
+    <div class="w-full max-w-md">
+        <div th:replace="~{fragments/campos :: mensajes}"></div>
+        <main th:replace="${contenido}"></main>
+    </div>
+</div>
+
+<!-- Con sesión: barra lateral por módulos + barra superior + contenido -->
+<div th:if="${session.usuario != null}" class="min-h-screen grid grid-cols-1 lg:grid-cols-[272px_1fr]">
+    <aside class="bg-base-100 border-b lg:border-b-0 lg:border-r border-[#2A2D36] p-5 flex flex-col gap-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+        <a th:href="@{/}" class="flex items-center gap-3 pb-4 border-b border-[#2A2D36]">
+            <img th:src="@{/img/logo-mia.png}" alt="Logo Mia Club Chosica" class="w-11 h-11 rounded-full border border-[#2A2D36] shrink-0">
+            <span class="flex flex-col">
+                <span class="font-titular font-bold">Mia Club Chosica</span>
+                <span class="text-xs text-secondary font-medium">Gestión interna</span>
+            </span>
+        </a>
+
+        <!-- Menú limitado al alcance aprobado: reservas, control de acceso y seguridad -->
+        <nav id="menu" aria-label="Menú del sistema" class="flex flex-col gap-1 text-sm">
+            <span class="text-xs text-[#B8BCC8] font-medium px-2 pb-1">Gestión del local</span>
+            <details class="menu-modulo" th:if="${@sesionInterceptor.puedeVer(session.usuario, '/reservas/abono')}">
+                <summary th:replace="~{fragments/campos :: modulo('event_seat', 'Reservas')}"></summary>
+                <ul class="lista-opciones">
+                    <li><a th:href="@{/reservas/disponibilidad}">Disponibilidad de boxes y mesas</a></li>
+                    <li><a th:href="@{/reservas/abono}">Registrar abono</a></li>
+                    <li><a th:href="@{/reservas/registrar}">Registrar reserva</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/reservas/estado-mesa')}"><a th:href="@{/reservas/estado-mesa}">Actualizar estado de mesa</a></li>
+                </ul>
+            </details>
+            <details class="menu-modulo" th:if="${@sesionInterceptor.puedeVer(session.usuario, '/acceso/ingreso')}">
+                <summary th:replace="~{fragments/campos :: modulo('qr_code_scanner', 'Control de acceso y aforo')}"></summary>
+                <ul class="lista-opciones">
+                    <li><a th:href="@{/acceso/boleto}">Consultar boleto</a></li>
+                    <li><a th:href="@{/acceso/invitados}">Consultar lista de invitados</a></li>
+                    <li><a th:href="@{/acceso/ingreso}">Registrar ingreso de aforo</a></li>
+                </ul>
+            </details>
+            <details class="menu-modulo" th:if="${@sesionInterceptor.puedeVer(session.usuario, '/usuarios/gestion')}">
+                <summary th:replace="~{fragments/campos :: modulo('shield_person', 'Seguridad')}"></summary>
+                <ul class="lista-opciones">
+                    <li><a th:href="@{/usuarios/gestion}">Gestionar usuarios y roles</a></li>
+                    <li><a th:href="@{/auditoria/lista}">Consultar log de auditoría</a></li>
+                </ul>
+            </details>
+            <a th:href="@{/usuarios/cambiar-contrasena}" class="menu-opcion block rounded px-2 py-2 text-[#B8BCC8] hover:bg-[#2A2D36] hover:text-white">Cambiar contraseña</a>
+            <a th:href="@{/}" class="menu-opcion block rounded px-2 py-2 text-[#B8BCC8] hover:bg-[#2A2D36] hover:text-white">Volver a la página pública</a>
+        </nav>
+    </aside>
+
+    <div class="flex flex-col min-w-0">
+        <header class="flex items-center justify-between gap-4 px-6 lg:px-8 py-4 border-b border-[#2A2D36] bg-base-200">
+            <span class="text-xs text-[#B8BCC8] hidden sm:inline">Sede Chosica</span>
+            <div class="flex items-center gap-3 ml-auto">
+                <span class="w-8 h-8 rounded-full bg-[#2A2D36] border border-[#2A2D36] text-secondary font-bold text-sm flex items-center justify-center"
+                      th:text="${#strings.substring(session.usuario.nombres, 0, 1)}">A</span>
+                <span class="text-sm" th:text="|${session.usuario.nombres} (${session.usuario.rol})|">Usuario (rol)</span>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn btn-sm">
+                        <span class="material-symbols-outlined" aria-hidden="true">logout</span>Cerrar sesión
+                    </button>
+                </form>
+            </div>
+        </header>
+        <div class="w-full max-w-5xl px-6 lg:px-8 py-8">
+            <div th:replace="~{fragments/campos :: mensajes}"></div>
+            <main th:replace="${contenido}"></main>
+        </div>
+    </div>
+</div>
+
+<!-- Abre el módulo de la pantalla actual y marca su opción (solo apariencia; no llama al servidor) -->
+<script th:if="${session.usuario != null}">
+    (function () {
+        var ruta = location.pathname.replace(/\/$/, '');
+        document.querySelectorAll('#menu .lista-opciones a').forEach(function (a) {
+            a.className = 'menu-opcion block px-2 py-2 rounded text-[#B8BCC8] hover:text-white hover:bg-[#2A2D36]';
+            if (new URL(a.href).pathname === ruta) {
+                a.classList.add('activo');
+                var modulo = a.closest('details');
+                modulo.open = true;
+                modulo.classList.add('activo');
+            }
+        });
+    })();
+</script>
+</body>
+</html>

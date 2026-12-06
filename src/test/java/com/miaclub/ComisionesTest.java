@@ -134,7 +134,7 @@ class ComisionesTest {
         void calculaSegunLosIngresos() throws Exception {
             mvc.perform(conEventoYPromotor("/campanas/comisiones", daniela))
                     .andExpect(flash().attribute("ok", "Comisión registrada correctamente"));
-            LiquidacionComision c = liquidaciones.findAll().getFirst();
+            LiquidacionComision c = liquidaciones.findAll().get(0);
             assertThat(c.getCantidadIngresos()).isEqualTo(2);
             assertThat(c.getMontoComision()).isEqualByComparingTo("10.00");   // 2 ingresos x S/ 5
             assertThat(c.getEstado()).isEqualTo(LiquidacionComision.POR_LIQUIDAR);

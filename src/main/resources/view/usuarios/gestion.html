@@ -16,7 +16,10 @@
                     <td th:text="${u.dni}"></td>
                     <td th:text="${u.rol} ?: 'Sin rol'"></td>
                     <td><span th:replace="~{fragments/campos :: estado(${u.estado})}"></span></td>
-                    <td><a th:href="@{/usuarios/gestion(id=${u.idUsuario})}" class="btn btn-sm">Seleccionar</a></td>
+                    <td class="flex gap-2">
+                        <a th:href="@{/usuarios/gestion(id=${u.idUsuario})}" class="btn btn-sm">Seleccionar</a>
+                        <a th:href="@{/usuarios/gestion/{id}/restablecer-contrasena(id=${u.idUsuario})}" class="btn btn-sm btn-outline">Restablecer clave</a>
+                    </td>
                 </tr>
                 </tbody>
             </table>
@@ -26,6 +29,7 @@
     <form th:if="${seleccionado.idUsuario != null}" th:action="@{/usuarios/gestion}" th:object="${seleccionado}"
           method="post" class="card bg-base-100 shadow p-6 space-y-4">
         <h2 class="text-xl font-bold">Datos del usuario</h2>
+        <p class="text-sm text-base-content/70">Al asignar el rol Encargado de Reservas o Seguridad a un cliente, el sistema genera un correo individual con formato nombre_cargo@discotecamia.test.com. Si ya existe, agrega un número.</p>
         <input type="hidden" th:field="*{idUsuario}">
         <div th:replace="~{fragments/campos :: campoTexto('nombres', 'Nombres', 'text')}"></div>
         <div th:replace="~{fragments/campos :: campoTexto('dni', 'DNI', 'text')}"></div>

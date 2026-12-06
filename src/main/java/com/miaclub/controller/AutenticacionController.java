@@ -2,7 +2,6 @@ package com.miaclub.controller;
 
 import com.miaclub.model.dto.CambiarContrasenaDTO;
 import com.miaclub.model.dto.IniciarSesionDTO;
-import com.miaclub.model.dto.RecuperarContrasenaDTO;
 import com.miaclub.model.entity.Usuario;
 import com.miaclub.model.service.IAutenticacionService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,18 +10,16 @@ import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** CUS Iniciar Sesión, Cambiar Contraseña y Recuperar Contraseña. */
+/** CUS Iniciar Sesión y Cambiar Contraseña. */
 @Controller
 public class AutenticacionController {
-
-    private static final String RECUPERAR = "usuarios/recuperar-contrasena";
 
     private final IAutenticacionService autenticacionService;
 
@@ -30,39 +27,92 @@ public class AutenticacionController {
         this.autenticacionService = autenticacionService;
     }
 
-    // ---------- Iniciar Sesión ----------
+    // ---------- Iniciar Sesión de clientes y acceso del personal ----------
 
     @GetMapping("/login")
-    public String formulario(Model model) {
-        model.addAttribute("credenciales", new IniciarSesionDTO());
-        return "login";                                        // Mostrar formulario "Iniciar sesión"
+    public String formulario(@RequestParam(name = "expirada", required = false) String expirada, Model model) {
+        prepararLogin(model, false);
+        if (expirada != null) {
+            model.addAttribute("error", "La sesión finalizó. Inicia sesión nuevamente.");
+        }
+        return "login";
+    }
+
+    @GetMapping("/personal")
+    public String formularioPersonal(Model model) {
+        prepararLogin(model, true);
+        return "login";
     }
 
     @PostMapping("/login")
-    public String iniciarSesion(@Valid @ModelAttribute("credenciales") IniciarSesionDTO dto, BindingResult errores,
-                                HttpServletRequest request, RedirectAttributes redirect) {
-        if (errores.hasErrors()) {
-            return "login";                                    // ¿Hay campos obligatorios vacíos? -> sí
-        }
-        Usuario usuario = autenticacionService.iniciarSesion(dto);   // ¿Correo y contraseña coinciden?
-        request.getSession();
-        request.changeSessionId();                             // id de sesión nuevo al ingresar (evita robo de sesión)
-        request.getSession().setAttribute("usuario", usuario);
-        redirect.addFlashAttribute("ok", "Bienvenido usuario");
-        return "redirect:/";
+    public String iniciarSesionCliente(@Valid @ModelAttribute("credenciales") IniciarSesionDTO dto,
+                                       BindingResult errores, HttpServletRequest request, Model model,
+                                       RedirectAttributes redirect) {
+        return procesarInicio(dto, errores, request, model, redirect, false);
     }
 
-    /** Mostrar menú principal según el rol (el menú lo arma layout.html). */
-    @GetMapping("/")
+    @PostMapping("/personal")
+    public String iniciarSesionPersonal(@Valid @ModelAttribute("credenciales") IniciarSesionDTO dto,
+                                        BindingResult errores, HttpServletRequest request, Model model,
+                                        RedirectAttributes redirect) {
+        return procesarInicio(dto, errores, request, model, redirect, true);
+    }
+
+    private String procesarInicio(IniciarSesionDTO dto, BindingResult errores, HttpServletRequest request,
+                                  Model model, RedirectAttributes redirect, boolean personal) {
+        if (errores.hasErrors()) {
+            prepararLogin(model, personal);
+            return "login";
+        }
+        Usuario usuario = autenticacionService.iniciarSesion(dto);
+        boolean esCliente = Usuario.CLIENTE.equals(usuario.getRol());
+        if (personal == esCliente) {
+            throw new com.miaclub.model.exception.ReglaNegocioException(personal
+                    ? "Esta opción es exclusiva para el personal" : "Use Acceso al personal para ingresar");
+        }
+        request.getSession();
+        request.changeSessionId();
+        request.getSession().setAttribute("usuario", usuario);
+        redirect.addFlashAttribute("ok", "Bienvenido usuario");
+        return "redirect:/panel";
+    }
+
+    private void prepararLogin(Model model, boolean personal) {
+        if (!model.containsAttribute("credenciales")) {   // si ya viene con errores, no se pisa
+            model.addAttribute("credenciales", new IniciarSesionDTO());
+        }
+        model.addAttribute("personal", personal);
+        model.addAttribute("accionLogin", personal ? "/personal" : "/login");
+    }
+
+    // ---------- Recuperación de contraseña (pantalla de solicitud; no cambia credenciales sin verificación) ----------
+
+    @GetMapping("/usuarios/recuperar-contrasena")
+    public String formularioRecuperar(Model model, @RequestParam(name = "personal", required = false) String personal) {
+        model.addAttribute("personal", personal != null);
+        return "usuarios/recuperar-contrasena";
+    }
+
+    @PostMapping("/usuarios/recuperar-contrasena")
+    public String solicitarRecuperacion(@RequestParam String correo, RedirectAttributes redirect) {
+        // Respuesta genérica para no revelar si una cuenta existe. El restablecimiento efectivo
+        // se realiza desde Gestión de usuarios después de verificar la identidad.
+        redirect.addFlashAttribute("ok", "Si la cuenta corresponde al sistema, se deberá verificar la identidad antes de restablecer el acceso.");
+        return "redirect:/login";
+    }
+
+    /** Menú interno filtrado por el rol autenticado. */
+    @GetMapping("/panel")
     public String menuPrincipal() {
         return "index";
     }
 
-    /** [verificar] Cerrar sesión no está en el modelo; sin esto no se puede cambiar de usuario. */
+    /** Cierre de sesión: invalida la sesión y elimina el contexto de autenticación. */
     @PostMapping("/logout")
     public String cerrarSesion(HttpSession sesion) {
         sesion.invalidate();
-        return "redirect:/login";
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        return "redirect:/";
     }
 
     // ---------- Cambiar Contraseña ----------
@@ -84,53 +134,4 @@ public class AutenticacionController {
         return "redirect:/usuarios/cambiar-contrasena";
     }
 
-    // ---------- Recuperar Contraseña (dos formularios en la misma plantilla) ----------
-
-    @GetMapping("/usuarios/recuperar-contrasena")
-    public String formularioRecuperar(Model model) {
-        model.addAttribute("recuperacion", new RecuperarContrasenaDTO());
-        model.addAttribute("paso", "recuperar");               // Mostrar formulario "Recuperar contraseña"
-        return RECUPERAR;
-    }
-
-    @PostMapping("/usuarios/recuperar-contrasena")
-    public String enviarCodigo(@Validated(RecuperarContrasenaDTO.EnviarCodigo.class)
-                               @ModelAttribute("recuperacion") RecuperarContrasenaDTO dto, BindingResult errores,
-                               Model model, HttpSession sesion) {
-        if (errores.hasErrors()) {
-            model.addAttribute("paso", "recuperar");           // ¿Campo "Correo" vacío? -> sí
-            return RECUPERAR;
-        }
-        autenticacionService.enviarCodigo(dto);                // ¿El correo está registrado?
-        sesion.setAttribute("correoRecuperacion", dto.getCorreo().trim());
-        return "redirect:/usuarios/recuperar-contrasena/verificar";
-    }
-
-    @GetMapping("/usuarios/recuperar-contrasena/verificar")
-    public String formularioVerificar(Model model, HttpSession sesion) {
-        if (sesion.getAttribute("correoRecuperacion") == null) {
-            return "redirect:/usuarios/recuperar-contrasena";
-        }
-        model.addAttribute("recuperacion", new RecuperarContrasenaDTO());
-        model.addAttribute("paso", "verificar");               // Mostrar formulario "Verificar código"
-        return RECUPERAR;
-    }
-
-    @PostMapping("/usuarios/recuperar-contrasena/verificar")
-    public String restablecer(@Validated(RecuperarContrasenaDTO.Restablecer.class)
-                              @ModelAttribute("recuperacion") RecuperarContrasenaDTO dto, BindingResult errores,
-                              Model model, HttpSession sesion, RedirectAttributes redirect) {
-        String correo = (String) sesion.getAttribute("correoRecuperacion");
-        if (correo == null) {
-            return "redirect:/usuarios/recuperar-contrasena";
-        }
-        if (errores.hasErrors()) {
-            model.addAttribute("paso", "verificar");           // ¿Hay campos obligatorios vacíos? -> sí
-            return RECUPERAR;
-        }
-        autenticacionService.restablecerContrasena(dto, correo);
-        sesion.removeAttribute("correoRecuperacion");
-        redirect.addFlashAttribute("ok", "Contraseña restablecida");
-        return "redirect:/login";                              // Mostrar formulario "Iniciar sesión"
-    }
 }
