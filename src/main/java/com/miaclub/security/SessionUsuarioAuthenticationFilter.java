@@ -37,7 +37,7 @@ public class SessionUsuarioAuthenticationFilter extends OncePerRequestFilter {
         return path.equals("/login")
                 || path.equals("/personal")
                 || path.equals("/usuarios/registro")
-                || path.equals("/usuarios/recuperar-contrasena")
+                || path.startsWith("/usuarios/recuperar-contrasena")
                 || path.equals("/error")
                 || path.startsWith("/css/")
                 || path.startsWith("/js/")

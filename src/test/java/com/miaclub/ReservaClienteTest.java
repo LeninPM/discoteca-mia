@@ -67,12 +67,12 @@ class ReservaClienteTest {
         return abonos.save(a);
     }
 
-    private MockHttpServletRequestBuilder reserva(Usuario quien, Long idAbono) {
+    private MockHttpServletRequestBuilder reserva(Usuario quien) {
         return post("/reservas/registrar").sessionAttr("usuario", quien)
                 .param("idEvento", evento.getIdEvento().toString()).param("idMesaBox", mesa.getIdMesaBox().toString())
                 .param("nombreCliente", quien.getNombres()).param("dniCliente", quien.getDni())
                 .param("celularCliente", "987654321").param("numeroPersonas", "3")
-                .param("idComprobante", idAbono.toString());
+                .param("monto", "100").param("medioPago", "Efectivo");   // abono en el mismo formulario
     }
 
     @Test
@@ -105,14 +105,10 @@ class ReservaClienteTest {
     }
 
     @Test
-    void elFormularioTraeSusDatosYSoloSusAbonos() throws Exception {
+    void elFormularioTraeSusDatos() throws Exception {
         Usuario ana = cliente(101, "Ana", "45678901");
-        ComprobanteAdelanto propio = abonoDe(101L);
-        ComprobanteAdelanto ajeno = abonoDe(202L);
         mvc.perform(get("/reservas/registrar").sessionAttr("usuario", ana))
-                .andExpect(content().string(containsString("value=\"45678901\"")))
-                .andExpect(content().string(containsString("N.° " + propio.getIdComprobante())))
-                .andExpect(content().string(not(containsString("N.° " + ajeno.getIdComprobante() + " "))));
+                .andExpect(content().string(containsString("value=\"45678901\"")));
     }
 
     @Test
@@ -125,17 +121,14 @@ class ReservaClienteTest {
     }
 
     @Test
-    void noPuedeUsarElAbonoDeOtraPersona() throws Exception {
-        ComprobanteAdelanto ajeno = abonoDe(202L);
-        mvc.perform(reserva(cliente(101, "Ana", "45678901"), ajeno.getIdComprobante()))
-                .andExpect(flash().attribute("error", "No se pudo confirmar el abono"));
-        assertThat(reservas.count()).isZero();
+    void elAbonoDeLaReservaQuedaASuNombre() throws Exception {
+        mvc.perform(reserva(cliente(101, "Ana", "45678901"))).andExpect(flash().attributeExists("ok"));
+        assertThat(abonos.findAll()).singleElement().satisfies(a -> assertThat(a.getIdUsuario()).isEqualTo(101L));
     }
 
     @Test
     void reservaConSuAbono() throws Exception {
-        ComprobanteAdelanto propio = abonoDe(101L);
-        mvc.perform(reserva(cliente(101, "Ana", "45678901"), propio.getIdComprobante()))
+        mvc.perform(reserva(cliente(101, "Ana", "45678901")))
                 .andExpect(flash().attribute("ok", "Reserva registrada correctamente"));
         ReservaBox r = reservas.findAll().get(0);
         assertThat(r.getIdUsuario()).isEqualTo(101L);

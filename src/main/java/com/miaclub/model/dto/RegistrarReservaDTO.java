@@ -30,6 +30,10 @@ public class RegistrarReservaDTO {
     @Positive(message = "Complete los datos del cliente")
     private Integer numeroPersonas;
 
-    /** [verificar] Abono registrado antes; si falta: "No se pudo confirmar el abono". */
-    private Long idComprobante;
+    /** <<include>> Registrar Abono, en el mismo formulario: monto y medio de pago. */
+    @NotNull(message = "Complete los datos del cliente")
+    private java.math.BigDecimal monto;
+
+    @NotBlank(message = "Complete los datos del cliente")
+    private String medioPago;
 }

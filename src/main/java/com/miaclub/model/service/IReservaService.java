@@ -12,8 +12,5 @@ public interface IReservaService {
 
     Map<Long, String> listarMesasBoxes();
 
-    /** El cliente (rol Usuario) solo ve sus abonos; el Encargado de Reservas ve todos. */
-    Map<Long, String> listarAbonosSinReserva(Usuario usuario);
-
     void registrarReserva(RegistrarReservaDTO dto, Usuario usuario);
 }

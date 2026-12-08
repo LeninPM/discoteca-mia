@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /** Cuenta de acceso al sistema (clase Usuario del diagrama de clases). Se guarda en la sesión al iniciar sesión. */
@@ -47,5 +48,11 @@ public class Usuario implements Serializable {
 
     /** Nombre del actor: Cajero, Seguridad, etc. [verificar] No está en el diagrama de clases, pero el DAS pide "menú según el rol". */
     private String rol;
+
+    /** Recuperar Contraseña: código de verificación (cifrado con BCrypt) y hasta cuándo vale. */
+    private String codigoRecuperacion;
+    private LocalDateTime codigoVence;
+    /** Intentos fallidos con el código actual; al llegar al máximo el código se anula. */
+    private Integer intentosCodigo;
 
 }

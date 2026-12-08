@@ -5,7 +5,7 @@ Lee también `AGENTS.md` (reglas de código) y `README.md` (cómo ejecutar y rec
 ## Contexto
 - Proyecto del curso Diseño y Arquitectura de Software (UTP): sistema web de la discoteca **Mia Club Chosica** ("DiscotecaMía").
 - 40 CUS en 7 módulos: Seguridad, Control de Acceso y Aforo, Reservas de Boxes y Mesas, Abastecimiento de Insumos, Eventos Temáticos, Comanda, y Campañas Promocionales y Comisiones a Promotores.
-- El modelado está en IBM Rational Software Architect: `Modelado de Análisis.emx` (versión vigente: **v7**, del 06/12) y el informe en Word (versión vigente: **v5**). El código debe coincidir con los diagramas de componentes, los DAS y las ECUS.
+- El modelado está en IBM Rational Software Architect: `Modelado de Análisis.emx` (versión vigente: **v8**, del 08/12) y el informe en Word (versión vigente: **v5**). El código debe coincidir con los diagramas de componentes, los DAS y las ECUS.
 
 ## Decisiones ya tomadas (no volver a discutir salvo que el usuario lo pida)
 - Monolito Spring Boot 4 + Thymeleaf + Tailwind CSS/daisyUI (CDN) + Spring Data JPA + MySQL.
@@ -128,11 +128,13 @@ Lee también `AGENTS.md` (reglas de código) y `README.md` (cómo ejecutar y rec
   - `<<include>>` en Registrar Reserva (Consultar Disponibilidad, Registrar Abono) y Registrar Ingreso de Aforo (Consultar Boleto); `IncludeTest`.
   - Corregido: login no mostraba "Complete los campos obligatorios"; logout de la cadena de pruebas igual a la real; zona horaria de Lima en 2 pruebas.
   - `mvn test`: 80 de 108 pasan. Las 28 que fallan son por el recorte de alcance de abajo.
-- **Decisiones pendientes del grupo antes de unir a `main`:**
-  1. **Alcance:** la compañera dejó habilitados solo Reservas, Control de Acceso y Seguridad (`SecurityConfig` niega el resto con `denyAll` y `Usuario.ROLES` tiene 4 roles). En `main` los 7 módulos funcionan.
-  2. **Recuperar Contraseña:** `main` lo tenía según el DAS (código por correo simulado, `RecuperarContrasenaTest`); la compañera lo quitó y puso el restablecimiento por administrador, que no está en los CUS.
-  3. **Portada pública y restablecimiento por administrador** no están en los CUS: documentarlos o quitarlos.
-  4. Si se habilitan los 7 módulos, faltan los `<<include>>` de Orden de Compra, Comanda, Comisiones, Liquidación, Evento Temático y Asignación de Promotores.
+- Cambios del 08/12, pedidos por la compañera:
+  - **Registrar Reserva en un solo formulario** con sus 3 `<<include>>`: Consultar Disponibilidad (grilla al elegir el evento, botón "Consultar disponibilidad"), Registrar Abono (monto y medio de pago; usa `IAbonoService`) y Actualizar Estado de Mesa (queda "Reservada" al registrar). Ya no se elige un abono registrado antes.
+  - **Recuperar Contraseña según el DAS** (versión de `main`), con el correo simulado: el código se muestra en la misma página. Se quitó el restablecimiento por administrador (no está en los CUS).
+  - Portada pública: se queda. El cliente ve primero la portada y reserva; el personal entra por "Acceso al personal" (`/personal`). Está en el diagrama de componentes de Iniciar Sesión (`PublicoController`, `view/publico/inicio.html`).
+  - Código y diagramas de componentes coinciden archivo por archivo (modelo **v8**), salvo `MiaClubApplication` y `UsuarioInicial`, que son de arranque.
+  - `mvn test`: 83 de 111 pasan; las 28 que fallan son de los módulos desactivados.
+- **Pendiente del grupo antes de unir a `main`:** alcance de 3 módulos (Reservas, Control de Acceso, Seguridad) o los 7. Si son 7, faltan los `<<include>>` de Orden de Compra, Comanda, Comisiones, Liquidación, Evento Temático y Asignación de Promotores.
 
 ## Pendientes
 1. ~~Confirmar Java y que levante~~ Hecho. El 01/12 se creó la variable de **usuario** `JAVA_HOME=C:\Program Files\Java\jdk-21`, que tiene prioridad sobre la de sistema (sigue en `jdk-20`, sin tocar).

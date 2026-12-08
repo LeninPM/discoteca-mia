@@ -18,7 +18,6 @@
                     <td><span th:replace="~{fragments/campos :: estado(${u.estado})}"></span></td>
                     <td class="flex gap-2">
                         <a th:href="@{/usuarios/gestion(id=${u.idUsuario})}" class="btn btn-sm">Seleccionar</a>
-                        <a th:href="@{/usuarios/gestion/{id}/restablecer-contrasena(id=${u.idUsuario})}" class="btn btn-sm btn-outline">Restablecer clave</a>
                     </td>
                 </tr>
                 </tbody>

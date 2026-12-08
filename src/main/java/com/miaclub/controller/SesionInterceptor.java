@@ -36,11 +36,10 @@ public class SesionInterceptor implements HandlerInterceptor, WebMvcConfigurer {
     /** Rutas habilitadas: reservas, acceso/aforo y administración de seguridad. */
     private static final Map<String, Set<String>> PERMISOS = Map.ofEntries(
             Map.entry("/usuarios/gestion", SISTEMAS),
-            Map.entry("/usuarios/gestion/{id}/restablecer-contrasena", SISTEMAS),
-            Map.entry("/usuarios/gestion/restablecer-contrasena", SISTEMAS),
             Map.entry("/auditoria/lista", SISTEMAS),
             Map.entry("/reservas/abono", RESERVAS_Y_CLIENTE),
             Map.entry("/reservas/registrar", RESERVAS_Y_CLIENTE),
+            Map.entry("/reservas/registrar/disponibilidad", RESERVAS_Y_CLIENTE),
             Map.entry("/reservas/disponibilidad", RESERVAS_Y_CLIENTE),
             Map.entry("/reservas/estado-mesa", RESERVAS),
             Map.entry("/acceso/boleto", SEGURIDAD),
@@ -52,6 +51,7 @@ public class SesionInterceptor implements HandlerInterceptor, WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(this).excludePathPatterns("/", "/login", "/personal", "/error", "/usuarios/registro",
+                "/usuarios/recuperar-contrasena", "/usuarios/recuperar-contrasena/**",
                 "/img/**", "/css/**", "/js/**", "/favicon.ico");   // logo del layout (también en el login, sin sesión)
     }
 

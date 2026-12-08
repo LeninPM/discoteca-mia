@@ -1,15 +1,36 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
 <head><title>Recuperar contraseña</title></head>
-<body><main>
-<section class="card max-w-md mx-auto rounded-2xl border border-[#7A0F2B]/50 bg-base-100 p-7 shadow-2xl space-y-4">
-<a th:href="${personal} ? @{/personal} : @{/login}" class="link text-sm">← Volver al inicio de sesión</a>
-<h1 class="text-2xl font-extrabold">Recuperar contraseña</h1>
-<p class="text-sm leading-6 text-base-content/70">Para proteger tu cuenta, el restablecimiento requiere verificar tu identidad. Ingresa tu correo para identificar la cuenta y continuar con la verificación.</p>
-<form th:action="@{/usuarios/recuperar-contrasena}" method="post" class="space-y-4">
-<label class="form-control"><span class="label-text mb-2">Correo registrado</span><input class="input input-bordered w-full" type="email" name="correo" required maxlength="150" autocomplete="email"></label>
-<button class="btn btn-primary w-full" type="submit">Continuar</button>
-</form>
-<p class="text-xs text-base-content/60">No se modifica ninguna contraseña desde este formulario. La identidad debe verificarse antes de restablecer el acceso.</p>
-</section>
-</main></body></html>
+<body>
+<main>
+    <!-- Formulario "Recuperar contraseña" -->
+    <form th:if="${paso == 'recuperar'}" th:action="@{/usuarios/recuperar-contrasena}" th:object="${recuperacion}"
+          method="post" class="card bg-base-100 shadow p-6 space-y-4 max-w-md mx-auto">
+        <h1 class="text-2xl font-bold">Recuperar contraseña</h1>
+        <div th:replace="~{fragments/campos :: campoTexto('correo', 'Correo', 'text')}"></div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/login}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Enviar código</button>
+        </div>
+    </form>
+
+    <!-- Formulario "Verificar código" -->
+    <form th:if="${paso == 'verificar'}" th:action="@{/usuarios/recuperar-contrasena/verificar}" th:object="${recuperacion}"
+          method="post" class="card bg-base-100 shadow p-6 space-y-4 max-w-md mx-auto">
+        <h1 class="text-2xl font-bold">Verificar código</h1>
+        <!-- Correo simulado: no hay servidor de correo, así que el código enviado se muestra aquí -->
+        <div th:if="${codigoSimulado}" role="alert" class="alert alert-info">
+            <span>Correo simulado: su código de verificación es <strong th:text="${codigoSimulado}">000000</strong></span>
+        </div>
+        <p class="text-sm">Ingrese el código que se envió a su correo.</p>
+        <div th:replace="~{fragments/campos :: campoTexto('codigo', 'Código', 'text')}"></div>
+        <div th:replace="~{fragments/campos :: campoTexto('nuevaContrasena', 'Nueva contraseña', 'password')}"></div>
+        <div th:replace="~{fragments/campos :: campoTexto('confirmarContrasena', 'Confirmar contraseña', 'password')}"></div>
+        <div class="flex gap-2 justify-end">
+            <a th:href="@{/login}" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Restablecer</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

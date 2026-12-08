@@ -30,7 +30,7 @@ public class SecurityConfig {
                     response.sendRedirect(request.getContextPath() + "/login"))
                 .accessDeniedHandler((request, response, exception) -> response.sendError(HttpServletResponse.SC_FORBIDDEN)))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/login", "/personal", "/usuarios/registro", "/usuarios/recuperar-contrasena",
+                .requestMatchers("/", "/login", "/personal", "/usuarios/registro", "/usuarios/recuperar-contrasena", "/usuarios/recuperar-contrasena/**",
                     "/css/**", "/js/**", "/img/**", "/webjars/**", "/favicon.ico", "/error").permitAll()
                 .requestMatchers("/reservas/estado-mesa", "/reservas/estado-mesa/**").hasAuthority("ROLE_Encargado de Reservas")
                 .requestMatchers("/reservas/**").hasAnyAuthority("ROLE_Encargado de Reservas", "ROLE_Usuario")

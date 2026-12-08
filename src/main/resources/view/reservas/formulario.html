@@ -4,24 +4,55 @@
 <body>
 <main>
     <form th:action="@{/reservas/registrar}" th:object="${reserva}" method="post"
-          class="card bg-base-100 shadow p-6 space-y-4">
+          class="card bg-base-100 shadow p-6 space-y-6">
         <h1 class="text-2xl font-bold">Registrar reserva</h1>
-        <div class="grid md:grid-cols-2 gap-4">
-            <div th:replace="~{fragments/campos :: comboId('idEvento', 'Evento', ${eventos})}"></div>
-            <div th:replace="~{fragments/campos :: comboId('idMesaBox', 'Box/Mesa', ${mesas})}"></div>
-            <div th:replace="~{fragments/campos :: campoTexto('nombreCliente', 'Nombre', 'text')}"></div>
-            <div th:replace="~{fragments/campos :: campoTexto('dniCliente', 'DNI', 'text')}"></div>
-            <div th:replace="~{fragments/campos :: campoTexto('celularCliente', 'Celular', 'text')}"></div>
-            <div th:replace="~{fragments/campos :: campoTexto('numeroPersonas', 'N.° de personas', 'number')}"></div>
-            <div th:replace="~{fragments/campos :: comboId('idComprobante', 'Abono', ${abonos})}"></div>
-        </div>
-        <!-- <<include>> Consultar Disponibilidad de Boxes y Mesas y Registrar Abono: abren su pantalla y devuelven el dato elegido -->
-        <div class="flex flex-wrap gap-2">
-            <a th:href="@{/reservas/disponibilidad(volver='reserva')}" class="btn btn-outline btn-sm">Consultar disponibilidad</a>
-            <a th:href="@{/reservas/abono(volver='reserva')}" class="btn btn-outline btn-sm">Registrar abono</a>
-        </div>
+
+        <!-- 1. <<include>> Consultar Disponibilidad de Boxes y Mesas -->
+        <section class="space-y-3">
+            <h2 class="text-lg font-semibold">1. Evento y box/mesa</h2>
+            <div class="flex flex-wrap items-end gap-2">
+                <div class="grow" th:insert="~{fragments/campos :: comboId('idEvento', 'Evento', ${eventos})}"></div>
+                <button type="submit" th:formaction="@{/reservas/registrar/disponibilidad}" formnovalidate
+                        class="btn btn-outline">Consultar disponibilidad</button>
+            </div>
+            <div th:if="${disponibles != null}" class="overflow-x-auto">
+                <table class="table table-zebra">
+                    <thead><tr><th></th><th>Tipo</th><th>Ubicación</th><th>Capacidad</th></tr></thead>
+                    <tbody>
+                    <tr th:each="m : ${disponibles}">
+                        <td><input type="radio" class="radio radio-primary" th:field="*{idMesaBox}" th:value="${m.idMesaBox}"></td>
+                        <td th:text="${m.tipo}"></td>
+                        <td th:text="${m.ubicacion}"></td>
+                        <td th:text="${m.capacidad}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <span class="text-error text-sm" th:if="${#fields.hasErrors('idMesaBox')}">Seleccione un box o mesa de la grilla</span>
+        </section>
+
+        <!-- 2. Datos del cliente -->
+        <section class="space-y-3">
+            <h2 class="text-lg font-semibold">2. Datos del cliente</h2>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div th:replace="~{fragments/campos :: campoTexto('nombreCliente', 'Nombre', 'text')}"></div>
+                <div th:replace="~{fragments/campos :: campoTexto('dniCliente', 'DNI', 'text')}"></div>
+                <div th:replace="~{fragments/campos :: campoTexto('celularCliente', 'Celular', 'text')}"></div>
+                <div th:replace="~{fragments/campos :: campoTexto('numeroPersonas', 'N.° de personas', 'number')}"></div>
+            </div>
+        </section>
+
+        <!-- 3. <<include>> Registrar Abono -->
+        <section class="space-y-3">
+            <h2 class="text-lg font-semibold">3. Abono</h2>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div th:replace="~{fragments/campos :: campoTexto('monto', 'Monto', 'number')}"></div>
+                <div th:replace="~{fragments/campos :: combo('medioPago', 'Medio de pago', ${mediosPago})}"></div>
+            </div>
+        </section>
+
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="@{/panel}" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Registrar</button>
         </div>
     </form>

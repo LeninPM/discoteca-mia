@@ -26,16 +26,14 @@ public class MesaBoxController {
     // ---------- Consultar Disponibilidad de Boxes y Mesas ----------
 
     @GetMapping("/disponibilidad")
-    public String disponibilidad(Model model, @RequestParam(required = false) String volver) {
+    public String disponibilidad(Model model) {
         model.addAttribute("criterio", new ConsultarDisponibilidadDeBoxesYMesasDTO());
-        model.addAttribute("volver", volver);           // "reserva" si lo invocó Registrar Reserva (<<include>>)
         return vistaDisponibilidad(model);
     }
 
     @PostMapping("/disponibilidad")
     public String buscar(@Valid @ModelAttribute("criterio") ConsultarDisponibilidadDeBoxesYMesasDTO dto,
-                         BindingResult errores, Model model, @RequestParam(required = false) String volver) {
-        model.addAttribute("volver", volver);
+                         BindingResult errores, Model model) {
         if (!errores.hasErrors()) {                    // ¿Cuadro combinado "Evento" vacío? -> no
             model.addAttribute("disponibles", mesaBoxService.consultarDisponibilidad(dto));   // grilla "Disponibles"
         }

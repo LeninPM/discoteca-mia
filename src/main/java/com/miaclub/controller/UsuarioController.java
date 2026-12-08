@@ -2,7 +2,6 @@ package com.miaclub.controller;
 
 import com.miaclub.model.dto.GestionarUsuarioDTO;
 import com.miaclub.model.dto.RegistrarUsuarioDTO;
-import com.miaclub.model.dto.RestablecerContrasenaAdminDTO;
 import com.miaclub.model.entity.Usuario;
 import com.miaclub.model.service.IUsuarioService;
 import com.miaclub.model.service.IAutenticacionService;
@@ -65,32 +64,6 @@ public class UsuarioController {
         return "redirect:/usuarios/gestion?id=" + dto.getIdUsuario();
     }
 
-    // ---------- Restablecimiento asistido de contraseña (Administrador de Sistemas) ----------
-
-    @GetMapping("/gestion/{id}/restablecer-contrasena")
-    public String formularioRestablecer(@PathVariable Long id, Model model) {
-        model.addAttribute("idUsuario", id);
-        model.addAttribute("restablecimiento", new RestablecerContrasenaAdminDTO());
-        model.addAttribute("correoObjetivo", usuarioService.buscarParaGestion(id).getCorreo());
-        return "usuarios/restablecer-contrasena-admin";
-    }
-
-    @PostMapping("/gestion/restablecer-contrasena")
-    public String restablecer(@RequestParam Long idUsuario,
-                              @Valid @ModelAttribute("restablecimiento") RestablecerContrasenaAdminDTO dto,
-                              BindingResult errores,
-                              @SessionAttribute("usuario") Usuario administrador,
-                              Model model, RedirectAttributes redirect) {
-        if (errores.hasErrors()) {
-            model.addAttribute("idUsuario", idUsuario);
-            model.addAttribute("correoObjetivo", usuarioService.buscarParaGestion(idUsuario).getCorreo());
-            return "usuarios/restablecer-contrasena-admin";
-        }
-        autenticacionService.restablecerContrasenaPorAdministrador(idUsuario, dto.getNuevaContrasena(),
-                dto.getConfirmarContrasena(), administrador.getCorreo());
-        redirect.addFlashAttribute("ok", "Contraseña restablecida por el Administrador de Sistemas");
-        return "redirect:/usuarios/gestion?id=" + idUsuario;
-    }
 
     private String vistaGestion(Model model) {
         model.addAttribute("usuarios", usuarioService.listarUsuarios());   // grilla "Usuarios"

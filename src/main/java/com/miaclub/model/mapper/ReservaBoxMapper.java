@@ -14,7 +14,6 @@ public class ReservaBoxMapper {
         ReservaBox reserva = new ReservaBox();
         reserva.setIdEvento(dto.getIdEvento());
         reserva.setIdMesaBox(dto.getIdMesaBox());
-        reserva.setIdComprobante(dto.getIdComprobante());
         reserva.setNombreCliente(dto.getNombreCliente().trim());
         reserva.setDniCliente(dto.getDniCliente().trim());
         reserva.setCelularCliente(dto.getCelularCliente().trim());

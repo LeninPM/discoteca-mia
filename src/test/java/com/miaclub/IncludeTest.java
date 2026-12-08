@@ -50,33 +50,12 @@ class IncludeTest {
     }
 
     @Test
-    void registrarReservaAbreConsultarDisponibilidadYAbono() throws Exception {
-        mvc.perform(get("/reservas/registrar").sessionAttr("usuario", encargado()))
-                .andExpect(content().string(containsString("/reservas/disponibilidad?volver=reserva")))
-                .andExpect(content().string(containsString("/reservas/abono?volver=reserva")));
-    }
-
-    @Test
-    void consultarDisponibilidadDevuelveElBoxElegido() throws Exception {
-        mvc.perform(post("/reservas/disponibilidad").sessionAttr("usuario", encargado())
-                        .param("idEvento", evento.getIdEvento().toString()).param("volver", "reserva"))
-                .andExpect(content().string(containsString("/reservas/registrar?idEvento=" + evento.getIdEvento()
-                        + "&amp;idMesaBox=" + libre.getIdMesaBox())));
-    }
-
-    @Test
-    void registrarReservaRecibeLosDatosDelIncluido() throws Exception {
-        mvc.perform(get("/reservas/registrar").sessionAttr("usuario", encargado())
-                        .param("idEvento", evento.getIdEvento().toString())
-                        .param("idMesaBox", libre.getIdMesaBox().toString()))
-                .andExpect(content().string(containsString("value=\"" + libre.getIdMesaBox() + "\" selected")));
-    }
-
-    @Test
-    void registrarAbonoVuelveAReservaConElAbono() throws Exception {
-        mvc.perform(post("/reservas/abono").sessionAttr("usuario", encargado())
-                        .param("monto", "100").param("medioPago", "Tarjeta").param("volver", "reserva"))
-                .andExpect(redirectedUrlPattern("/reservas/registrar?idComprobante=*"));
+    void registrarReservaTieneSusTresIncludesEnElMismoFormulario() throws Exception {
+        mvc.perform(post("/reservas/registrar/disponibilidad").sessionAttr("usuario", encargado())
+                        .param("idEvento", evento.getIdEvento().toString()))
+                .andExpect(content().string(containsString("Consultar disponibilidad")))   // Consultar Disponibilidad
+                .andExpect(content().string(containsString("name=\"idMesaBox\"")))
+                .andExpect(content().string(containsString("Medio de pago")));             // Registrar Abono
     }
 
     @Test
