@@ -49,7 +49,7 @@ class GestionarUsuarioTest {
     private MockHttpServletRequestBuilder actualizar(String dni, String correo) {
         return post("/usuarios/gestion").sessionAttr("usuario", admin)
                 .param("idUsuario", luis.getIdUsuario().toString()).param("nombres", "Luis")
-                .param("dni", dni).param("correo", correo).param("estado", "Suspendido").param("rol", "Cajero");
+                .param("dni", dni).param("correo", correo).param("estado", "Suspendido").param("rol", "Seguridad");
     }
 
     @Test
@@ -63,7 +63,7 @@ class GestionarUsuarioTest {
     @Test
     void soloElAdministradorDeSistemasEntra() throws Exception {
         Usuario cajero = new Usuario();
-        cajero.setRol("Cajero");
+        cajero.setRol("Seguridad");
         mvc.perform(get("/usuarios/gestion").sessionAttr("usuario", cajero)).andExpect(redirectedUrl("/panel"));
     }
 
@@ -97,7 +97,7 @@ class GestionarUsuarioTest {
         yo.setEstado("Activo");
         yo.setRol("Administrador de Sistemas");
         yo = usuarios.save(yo);
-        for (String[] cambio : new String[][]{{"Activo", "Cajero"}, {"Suspendido", "Administrador de Sistemas"}}) {
+        for (String[] cambio : new String[][]{{"Activo", "Seguridad"}, {"Suspendido", "Administrador de Sistemas"}}) {
             mvc.perform(post("/usuarios/gestion").sessionAttr("usuario", admin)
                             .param("idUsuario", yo.getIdUsuario().toString()).param("nombres", "Admin")
                             .param("dni", "99998888").param("correo", "admin@miaclub.test")
@@ -115,25 +115,13 @@ class GestionarUsuarioTest {
                 .andExpect(flash().attribute("ok", "Usuario actualizado correctamente"));
     }
 
-    @Autowired com.miaclub.model.repository.IPromotorRepository promotores;
-
-    @Test
-    void asignarRolPromotorCreaElPromotor() throws Exception {
-        promotores.deleteAll();
-        mvc.perform(post("/usuarios/gestion").sessionAttr("usuario", admin)
-                        .param("idUsuario", luis.getIdUsuario().toString()).param("nombres", "Luis")
-                        .param("dni", "12345678").param("correo", "luis@miaclub.test")
-                        .param("estado", "Activo").param("rol", "Promotor"))
-                .andExpect(flash().attributeExists("ok"));
-        assertThat(promotores.existsByIdUsuario(luis.getIdUsuario())).isTrue();
-    }
 
     @Test
     void actualizaDatosRolYEstado() throws Exception {
         mvc.perform(actualizar("12345678", "luis@miaclub.test"))
                 .andExpect(flash().attribute("ok", "Usuario actualizado correctamente"));
         Usuario u = usuarios.findById(luis.getIdUsuario()).orElseThrow();
-        assertThat(u.getRol()).isEqualTo("Cajero");
+        assertThat(u.getRol()).isEqualTo("Seguridad");
         assertThat(u.getEstado()).isEqualTo("Suspendido");
     }
 }

@@ -2,12 +2,8 @@ package com.miaclub;
 
 import com.miaclub.model.entity.BoletoAcceso;
 import com.miaclub.model.entity.EventoTematico;
-import com.miaclub.model.entity.ListadoPromotores;
-import com.miaclub.model.entity.PresupuestoEvento;
 import com.miaclub.model.repository.IBoletoAccesoRepository;
 import com.miaclub.model.repository.IEventoTematicoRepository;
-import com.miaclub.model.repository.IListadoPromotoresRepository;
-import com.miaclub.model.repository.IPresupuestoEventoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,15 +24,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ConcurrenciaEventosYAccesoTest {
 
     @Autowired IBoletoAccesoRepository boletos;
-    @Autowired IPresupuestoEventoRepository presupuestos;
-    @Autowired IListadoPromotoresRepository asignaciones;
     @Autowired IEventoTematicoRepository eventos;
 
     @BeforeEach
     void limpiar() {
         boletos.deleteAll();
-        presupuestos.deleteAll();
-        asignaciones.deleteAll();
     }
 
     @Test
@@ -54,25 +46,7 @@ class ConcurrenciaEventosYAccesoTest {
         assertThatThrownBy(() -> boletos.save(guardia2)).isInstanceOf(ObjectOptimisticLockingFailureException.class);
     }
 
-    @Test
-    void unSoloPresupuestoPorEventoYSinCambiosPerdidos() {
-        PresupuestoEvento p = presupuestos.save(presupuesto(10L));
-        assertThatThrownBy(() -> presupuestos.saveAndFlush(presupuesto(10L)))   // doble envío del registro
-                .isInstanceOf(DataIntegrityViolationException.class);
-        PresupuestoEvento usuario1 = presupuestos.findById(p.getIdPresupuesto()).orElseThrow();
-        PresupuestoEvento usuario2 = presupuestos.findById(p.getIdPresupuesto()).orElseThrow();
-        usuario1.setMontoTotal(new BigDecimal("900"));
-        presupuestos.save(usuario1);
-        usuario2.setMontoTotal(new BigDecimal("700"));
-        assertThatThrownBy(() -> presupuestos.save(usuario2)).isInstanceOf(ObjectOptimisticLockingFailureException.class);
-    }
 
-    @Test
-    void elMismoPromotorNoSeAsignaDosVecesAlEvento() {
-        asignaciones.saveAndFlush(asignacion(20L, 5L));
-        assertThatThrownBy(() -> asignaciones.saveAndFlush(asignacion(20L, 5L)))
-                .isInstanceOf(DataIntegrityViolationException.class);
-    }
 
     @Test
     void elMismoEventoNoSeRegistraDosVeces() {   // mismo nombre y fecha a la vez
@@ -82,22 +56,7 @@ class ConcurrenciaEventosYAccesoTest {
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    private PresupuestoEvento presupuesto(Long idEvento) {
-        PresupuestoEvento p = new PresupuestoEvento();
-        p.setIdEvento(idEvento);
-        p.setMontoTotal(new BigDecimal("500"));
-        p.setDetalle("Sonido: 500");
-        p.setEstado("Pendiente");
-        return p;
-    }
 
-    private ListadoPromotores asignacion(Long idEvento, Long idPromotor) {
-        ListadoPromotores a = new ListadoPromotores();
-        a.setIdEvento(idEvento);
-        a.setIdPromotor(idPromotor);
-        a.setFechaAsignacion(LocalDate.now());
-        return a;
-    }
 
     private EventoTematico evento(String nombre, LocalDate fecha) {
         EventoTematico e = new EventoTematico();

@@ -24,8 +24,8 @@ class CatalogoPublicoTest {
 
     @Test
     void instalaEventosYPromocionesDeDemostracionEnLaBaseDeDatos() throws Exception {
-        assertThat(eventos.count()).isGreaterThanOrEqualTo(8);
-        assertThat(campanas.count()).isGreaterThanOrEqualTo(8);
+        assertThat(eventos.count()).isGreaterThanOrEqualTo(5);   // UsuarioInicial carga 5 eventos de demostración
+        assertThat(campanas.count()).isGreaterThanOrEqualTo(5);
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Noche Mia Demo")))

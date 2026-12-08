@@ -10,6 +10,9 @@ Responde y comenta en español.
 - Usa `git log` para ver el historial. Haz un commit por cada cambio terminado; no hagas push sin que el usuario lo pida.
 - Fuentes del modelo (no están en git): `ProyectoDiscotecaMia_v6.zip` (RSA; los `.emx` son XML) y los Word del informe. Si un DAS v6 y una ECUS v5 no coinciden, manda el **DAS v6**.
 
+## Alcance
+Solo 3 módulos (13 CUS): Seguridad, Control de Acceso y Aforo, y Reservas de Boxes y Mesas. No agregar código de Abastecimiento, Eventos, Comanda ni Campañas.
+
 ## Stack
 - Spring Boot 4 (Spring Web MVC) con Java 21, monolito. `JAVA_HOME` debe apuntar a un JDK 21 (comprobar con `mvn -v`).
 - Vistas: Thymeleaf + Tailwind CSS + daisyUI por CDN. **No** usar React, Angular, Vue ni JavaScript con `fetch`.

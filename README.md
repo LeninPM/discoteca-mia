@@ -2,6 +2,8 @@
 
 Sistema web monolítico: **Spring Boot 4 (Spring MVC) + Thymeleaf + Tailwind CSS/daisyUI + Spring Data JPA + MySQL**.
 
+**Alcance:** 3 módulos y 13 CUS: Seguridad, Control de Acceso y Aforo, y Reservas de Boxes y Mesas.
+
 ## Requisitos
 
 - JDK 21, y `JAVA_HOME` apuntando a él. Se comprueba con `mvn -v` (no con `java -version`): si sale "release version 21 not supported", `JAVA_HOME` apunta a un JDK anterior.

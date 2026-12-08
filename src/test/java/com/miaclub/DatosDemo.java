@@ -2,11 +2,8 @@ package com.miaclub;
 
 import com.miaclub.model.entity.BoletoAcceso;
 import com.miaclub.model.entity.CampanaPromocional;
-import com.miaclub.model.entity.ListadoProducto;
-import com.miaclub.model.entity.Proveedor;
 import com.miaclub.model.entity.EventoTematico;
 import com.miaclub.model.entity.MesaBox;
-import com.miaclub.model.entity.Promotor;
 import com.miaclub.model.entity.RegistroAcceso;
 import com.miaclub.model.entity.RegistroInvitados;
 import com.miaclub.model.repository.*;
@@ -28,12 +25,10 @@ import java.time.LocalDate;
 public class DatosDemo {
 
     @Bean
-    @Order(10)   // después de UsuarioInicial, que crea promotor@miaclub.test
+    @Order(10)   // después de UsuarioInicial
     CommandLineRunner cargarDatosDemo(IEventoTematicoRepository eventos, IMesaBoxRepository mesas,
-                                      ICampanaPromocionalRepository campanas, IPromotorRepository promotores,
-                                      IUsuarioRepository usuarios, IRegistroInvitadosRepository invitados,
-                                      IRegistroAccesoRepository accesos, IBoletoAccesoRepository boletos,
-                                      IListadoProductoRepository productos, IProveedorRepository proveedores) {
+                                      ICampanaPromocionalRepository campanas, IRegistroInvitadosRepository invitados,
+                                      IRegistroAccesoRepository accesos, IBoletoAccesoRepository boletos) {
         return args -> {
             // Idempotente: se puede correr sobre una base que ya tiene datos (por ejemplo MySQL) sin duplicar
             if (eventos.findAllByOrderByFechaAsc().stream().noneMatch(e -> e.getNombre().equals("Noche de Salsa"))) {
@@ -52,56 +47,24 @@ public class DatosDemo {
             if (campanas.findFirstByIdEventoOrderByIdCampanaDesc(salsa).isEmpty()) {
                 campanas.save(campana(salsa, "Verano 2027", LocalDate.now(), LocalDate.now().plusMonths(2)));
             }
-            if (promotores.count() == 0) {
-                Promotor conCuenta = promotor("Promotor (inicial)", "@promotor.miaclub");
-                usuarios.findByCorreo("promotor@miaclub.test").ifPresent(u -> conCuenta.setIdUsuario(u.getIdUsuario()));
-                promotores.save(conCuenta);
-                Promotor daniela = promotores.save(promotor("Daniela Ríos", "@danirios"));
-                promotores.save(promotor("Marco Salas", "@marcosalas"));
-                // Daniela trajo 3 invitados a "Noche de Salsa" y 2 ya ingresaron (para probar comisiones)
+            if (invitados.count() == 0) {
+                // 3 invitados en la lista de "Noche de Salsa"; 2 ya ingresaron
                 for (int i = 1; i <= 3; i++) {
-                    RegistroInvitados inv = invitados.save(invitado(salsa, daniela.getIdPromotor(), "Invitado " + i, "4000000" + i));
+                    RegistroInvitados inv = invitados.save(invitado(salsa, null, "Invitado " + i, "4000000" + i));
                     if (i <= 2) {
                         accesos.save(ingreso(salsa, inv, i));
                     }
                 }
             }
-            if (productos.count() == 0) {
-                productos.save(producto("Cerveza Pilsen 620 ml", "Cerveza", "12.00", 40, 60));   // bajo el mínimo
-                productos.save(producto("Ron Cartavio Black", "Licor", "85.00", 8, 10));         // bajo el mínimo
-                productos.save(producto("Vodka Absolut", "Licor", "120.00", 15, 5));
-                productos.save(producto("Gaseosa Coca-Cola 1.5 L", "Bebida", "10.00", 30, 12));
-                productos.save(producto("Hielo bolsa 3 kg", "Insumo", "6.00", 5, 20));            // bajo el mínimo
-            }
-            if (proveedores.count() == 0) {
-                proveedores.save(proveedor("Distribuidora Andina S.A.C.", "20123456789"));
-                proveedores.save(proveedor("Licores del Sur E.I.R.L.", "20987654321"));
-            }
             if (boletos.count() == 0) {
-                boletos.save(boleto("MIA-0001", salsa, "40000003", "Invitado 3", LocalDate.of(1998, 5, 10)));   // invitado de Daniela
+                boletos.save(boleto("MIA-0001", salsa, "40000003", "Invitado 3", LocalDate.of(1998, 5, 10)));   // está en la lista de invitados
                 boletos.save(boleto("MIA-0002", salsa, "45678912", "Lucía Torres", LocalDate.of(2000, 1, 20)));
                 boletos.save(boleto("MIA-0003", salsa, "71234567", "Diego Ramos", LocalDate.now().minusYears(16)));  // menor de edad
             }
         };
     }
 
-    private ListadoProducto producto(String nombre, String categoria, String precio, int stock, int minimo) {
-        ListadoProducto p = new ListadoProducto();
-        p.setNombre(nombre);
-        p.setCategoria(categoria);
-        p.setPrecio(new BigDecimal(precio));
-        p.setStockActual(stock);
-        p.setStockMinimo(minimo);
-        return p;
-    }
 
-    private Proveedor proveedor(String razonSocial, String ruc) {
-        Proveedor p = new Proveedor();
-        p.setRazonSocial(razonSocial);
-        p.setRuc(ruc);
-        p.setEstado("Activo");
-        return p;
-    }
 
     private BoletoAcceso boleto(String codigo, Long idEvento, String dni, String nombre, LocalDate nacimiento) {
         BoletoAcceso b = new BoletoAcceso();
@@ -170,11 +133,4 @@ public class DatosDemo {
         return c;
     }
 
-    private Promotor promotor(String nombres, String redSocial) {
-        Promotor p = new Promotor();
-        p.setNombres(nombres);
-        p.setRedSocial(redSocial);
-        p.setPorcentajeComision(new BigDecimal("10"));
-        return p;
-    }
 }

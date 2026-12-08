@@ -30,11 +30,6 @@ final class ReservasDatosPrueba {
         return u;
     }
 
-    static com.miaclub.model.entity.Promotor promotor(String nombres) {
-        com.miaclub.model.entity.Promotor p = new com.miaclub.model.entity.Promotor();
-        p.setNombres(nombres);
-        return p;
-    }
 
     static com.miaclub.model.entity.CampanaPromocional campana() {
         com.miaclub.model.entity.CampanaPromocional c = new com.miaclub.model.entity.CampanaPromocional();

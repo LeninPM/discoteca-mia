@@ -1,6 +1,5 @@
 package com.miaclub.model.mapper;
 
-import com.miaclub.model.dto.ConsultarRegistroDeAccesoDTO;
 import com.miaclub.model.entity.BoletoAcceso;
 import com.miaclub.model.entity.RegistroAcceso;
 import com.miaclub.model.entity.RegistroInvitados;
@@ -12,10 +11,6 @@ import java.time.ZoneId;
 @Component
 public class RegistroAccesoMapper {
 
-    /** Consultar Registro de Acceso: promotor vacío = ingresos de todos. */
-    public Long promotorBuscado(ConsultarRegistroDeAccesoDTO dto) {
-        return dto.getIdPromotor();
-    }
 
     /** Registrar Ingreso de Aforo. invitado puede ser null si el cliente no está en ningún padrón. */
     public RegistroAcceso aIngreso(BoletoAcceso boleto, RegistroInvitados invitado, long aforoActual) {

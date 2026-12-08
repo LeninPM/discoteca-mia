@@ -5,9 +5,7 @@ import com.miaclub.model.dto.RegistrarUsuarioDTO;
 import com.miaclub.model.entity.Usuario;
 import com.miaclub.model.evento.OperacionRealizadaEvent;
 import com.miaclub.model.exception.ReglaNegocioException;
-import com.miaclub.model.mapper.PromotorMapper;
 import com.miaclub.model.mapper.UsuarioMapper;
-import com.miaclub.model.repository.IPromotorRepository;
 import com.miaclub.model.repository.IUsuarioRepository;
 import com.miaclub.model.service.IUsuarioService;
 import org.springframework.context.ApplicationEventPublisher;
@@ -21,19 +19,15 @@ import java.util.List;
 public class UsuarioServiceImpl implements IUsuarioService {
 
     private final IUsuarioRepository usuarioRepository;
-    private final IPromotorRepository promotorRepository;
     private final UsuarioMapper mapper;
-    private final PromotorMapper promotorMapper;
     private final PasswordEncoder encoder;
     private final ApplicationEventPublisher eventos;
 
-    public UsuarioServiceImpl(IUsuarioRepository usuarioRepository, IPromotorRepository promotorRepository,
-                              UsuarioMapper mapper, PromotorMapper promotorMapper,
+    public UsuarioServiceImpl(IUsuarioRepository usuarioRepository,
+                              UsuarioMapper mapper,
                               PasswordEncoder encoder, ApplicationEventPublisher eventos) {
         this.usuarioRepository = usuarioRepository;
-        this.promotorRepository = promotorRepository;
         this.mapper = mapper;
-        this.promotorMapper = promotorMapper;
         this.encoder = encoder;
         this.eventos = eventos;
     }
@@ -114,10 +108,6 @@ public class UsuarioServiceImpl implements IUsuarioService {
         // un correo único basado en nombre + cargo; no se comparten credenciales entre trabajadores.
         if (esRolPersonal(usuario.getRol()) && !usuario.getRol().equals(rolAnterior)) {
             usuario.setCorreo(generarCorreoPersonal(usuario.getNombres(), usuario.getRol(), usuario.getIdUsuario()));
-        }
-        // [verificar] Ningún CUS da de alta promotores: se crea su registro la primera vez que recibe el rol
-        if ("Promotor".equals(usuario.getRol()) && !promotorRepository.existsByIdUsuario(usuario.getIdUsuario())) {
-            promotorRepository.save(promotorMapper.desdeUsuario(usuario));
         }
         eventos.publishEvent(new OperacionRealizadaEvent("Gestionar Usuario", administrador,
                 "Usuario " + usuario.getCorreo() + ": rol " + usuario.getRol() + ", " + usuario.getEstado()));
