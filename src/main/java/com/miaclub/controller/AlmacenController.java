@@ -28,15 +28,19 @@ public class AlmacenController {
 
     // ---------- Consultar Stock ----------
 
+    /** volver=orden si lo invocó Registrar Orden de Compra (<<include>>). */
     @GetMapping("/stock")
-    public String stock(Model model) {
+    public String stock(@RequestParam(required = false) String volver, Model model) {
+        model.addAttribute("volver", volver);
         model.addAttribute("criterios", new ConsultarStockDTO());
         model.addAttribute("categorias", almacenService.listarCategorias());
         return "abastecimiento/stock";
     }
 
     @PostMapping("/stock")
-    public String buscarStock(@ModelAttribute("criterios") ConsultarStockDTO dto, Model model) {
+    public String buscarStock(@ModelAttribute("criterios") ConsultarStockDTO dto,
+                              @RequestParam(required = false) String volver, Model model) {
+        model.addAttribute("volver", volver);
         model.addAttribute("productos", almacenService.consultarStock(dto));   // grilla "Productos"
         model.addAttribute("categorias", almacenService.listarCategorias());
         return "abastecimiento/stock";

@@ -119,7 +119,7 @@ public class OrdenCompraServiceImpl implements IOrdenCompraService {
         boolean sinCodigo = dto.getCodigo() == null || dto.getCodigo().isBlank();
         boolean sinFechas = dto.getFechaInicio() == null || dto.getFechaFin() == null;
         if (sinCodigo && sinFechas) {
-            throw new ReglaNegocioException("Ingrese el código o las fechas de inicio y fin");
+            throw new ReglaNegocioException("Ingrese el código y las fechas de inicio y fin");
         }
         List<OrdenCompra> ordenes;
         if (!sinCodigo) {

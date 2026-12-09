@@ -4,7 +4,6 @@ import com.miaclub.model.dto.GestionarUsuarioDTO;
 import com.miaclub.model.dto.RegistrarUsuarioDTO;
 import com.miaclub.model.entity.Usuario;
 import com.miaclub.model.service.IUsuarioService;
-import com.miaclub.model.service.IAutenticacionService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,11 +17,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class UsuarioController {
 
     private final IUsuarioService usuarioService;
-    private final IAutenticacionService autenticacionService;
 
-    public UsuarioController(IUsuarioService usuarioService, IAutenticacionService autenticacionService) {
+    public UsuarioController(IUsuarioService usuarioService) {
         this.usuarioService = usuarioService;
-        this.autenticacionService = autenticacionService;
     }
 
     // ---------- Registrar Usuario (enlace "Registrarse" del login, sin sesión) ----------

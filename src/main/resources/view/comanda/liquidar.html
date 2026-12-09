@@ -27,6 +27,11 @@
         <h2 class="text-xl font-bold" th:text="|Comanda N.° ${cambio.idComanda}|">Comanda</h2>
         <input type="hidden" th:field="*{idComanda}">
         <div th:replace="~{fragments/campos :: combo('metodoPago', 'Método de pago', ${metodos})}"></div>
+        <!-- <<include>> Registrar Transacción y Registrar Comprobante de Pago, con la comanda elegida -->
+        <div class="flex gap-2">
+            <a th:href="@{/comanda/transaccion(idComanda=${cambio.idComanda}, volver='liquidar')}" class="btn btn-outline btn-sm">Registrar transacción</a>
+            <a th:href="@{/comanda/comprobante(idComanda=${cambio.idComanda}, volver='liquidar')}" class="btn btn-outline btn-sm">Registrar comprobante de pago</a>
+        </div>
         <div class="flex gap-2 justify-end">
             <a th:href="@{/comanda/liquidar}" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Actualizar</button>

@@ -6,13 +6,14 @@
     <form th:action="@{/abastecimiento/ordenes}" th:object="${criterios}" method="post"
           class="card bg-base-100 shadow p-6 space-y-4">
         <h1 class="text-2xl font-bold">Consultar orden de compra</h1>
+        <input type="hidden" name="volver" th:value="${volver}">
         <div class="grid md:grid-cols-3 gap-4">
             <div th:replace="~{fragments/campos :: campoTexto('codigo', 'Código', 'text')}"></div>
             <div th:replace="~{fragments/campos :: campoTexto('fechaInicio', 'Fecha inicio', 'date')}"></div>
             <div th:replace="~{fragments/campos :: campoTexto('fechaFin', 'Fecha fin', 'date')}"></div>
         </div>
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="${volver == 'autorizar'} ? @{/abastecimiento/orden/actualizar} : (${volver == 'ingreso'} ? @{/abastecimiento/ingreso-producto} : @{/panel})" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Buscar</button>
         </div>
     </form>
@@ -21,7 +22,7 @@
     <div th:if="${resultado != null}" class="card bg-base-100 shadow p-6 overflow-x-auto">
         <h2 class="text-xl font-bold mb-2">Órdenes de compra</h2>
         <table class="table table-zebra">
-            <thead><tr><th>Código</th><th>Fecha</th><th>Proveedor</th><th>Total</th><th>Estado</th></tr></thead>
+            <thead><tr><th>Código</th><th>Fecha</th><th>Proveedor</th><th>Total</th><th>Estado</th><th th:if="${volver != null and volver != ''}"></th></tr></thead>
             <tbody>
             <tr th:each="o : ${resultado}">
                 <td th:text="${o.codigo}"></td>
@@ -29,6 +30,13 @@
                 <td th:text="${proveedores[o.idProveedor]}"></td>
                 <td th:text="|S/ ${o.total}|"></td>
                 <td><span th:replace="~{fragments/campos :: estado(${o.estado})}"></span></td>
+                <!-- Devuelve la orden elegida al CUS que lo invocó (<<include>>) -->
+                <td th:if="${volver != null and volver != ''}">
+                    <a th:if="${volver == 'autorizar' and o.estado == 'Pendiente'}" class="btn btn-primary btn-sm"
+                       th:href="@{/abastecimiento/orden/actualizar(id=${o.idOrden})}">Usar esta orden</a>
+                    <a th:if="${volver == 'ingreso' and o.estado == 'Autorizada'}" class="btn btn-primary btn-sm"
+                       th:href="@{/abastecimiento/ingreso-producto(idOrden=${o.idOrden})}">Usar esta orden</a>
+                </td>
             </tr>
             </tbody>
         </table>

@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
-<head><title>Disponibilidad de boxes y mesas</title></head>
+<head><title>Consultar disponibilidad de boxes y mesas</title></head>
 <body>
 <main class="space-y-6">
     <form th:action="@{/reservas/disponibilidad}" th:object="${criterio}" method="post"
           class="card bg-base-100 shadow p-6 space-y-4">
-        <h1 class="text-2xl font-bold">Disponibilidad de boxes y mesas</h1>
+        <h1 class="text-2xl font-bold">Consultar disponibilidad de boxes y mesas</h1>
         <div th:replace="~{fragments/campos :: comboId('idEvento', 'Evento', ${eventos})}"></div>
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="@{/panel}" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Buscar</button>
         </div>
     </form>

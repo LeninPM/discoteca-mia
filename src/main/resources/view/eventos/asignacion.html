@@ -7,14 +7,18 @@
           class="card bg-base-100 shadow p-6 space-y-4">
         <h1 class="text-2xl font-bold">Registrar asignación de promotores</h1>
         <div th:replace="~{fragments/campos :: comboId('idEvento', 'Evento', ${eventos})}"></div>
+        <!-- <<include>> Consultar Lista de Promotores: abre su pantalla y devuelve el evento con sus promotores asignados -->
+        <a th:href="@{/eventos/promotores(volver='asignacion')}" class="btn btn-outline btn-sm">Consultar lista de promotores</a>
 
         <!-- Lista de casillas "Promotores" -->
         <fieldset>
             <legend class="label-text mb-1">Promotores</legend>
             <div class="grid md:grid-cols-3 gap-2">
                 <label th:each="p : ${promotoresOpciones}" class="flex items-center gap-2">
-                    <input type="checkbox" class="checkbox checkbox-sm" th:field="*{idPromotores}" th:value="${p.key}">
+                    <input type="checkbox" class="checkbox checkbox-sm" th:field="*{idPromotores}" th:value="${p.key}"
+                           th:disabled="${yaAsignados != null and #lists.contains(yaAsignados, p.key)}">
                     <span th:text="${p.value}"></span>
+                    <span th:if="${yaAsignados != null and #lists.contains(yaAsignados, p.key)}" class="badge badge-sm">ya asignado</span>
                 </label>
             </div>
             <span class="text-error text-sm" th:if="${#fields.hasErrors('idPromotores')}" th:errors="*{idPromotores}"></span>
@@ -22,7 +26,7 @@
 
         <div th:replace="~{fragments/campos :: comboId('idCampana', 'Campaña', ${campanas})}"></div>
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="@{/panel}" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Registrar</button>
         </div>
     </form>

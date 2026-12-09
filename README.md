@@ -16,7 +16,7 @@ Sistema web monolítico: **Spring Boot 4 (Spring MVC) + Thymeleaf + Tailwind CSS
 ./mvnw spring-boot:test-run        (Windows: mvnw.cmd spring-boot:test-run)
 ```
 
-Para entrar se usa un usuario de prueba por rol: `admin@miaclub.test` (Administrador de Sistemas), `reservas@miaclub.test`, `cajero@miaclub.test`, `bartender@miaclub.test`, `seguridad@miaclub.test`, `almacen@miaclub.test`, `eventos@miaclub.test`, `general@miaclub.test` y `promotor@miaclub.test`. La contraseña es la misma para todos: se genera al arrancar y aparece **una vez** en la consola, en la línea `Usuario inicial ... creado con la contraseña generada: ...`. Para elegirla, se define antes `ADMIN_PASSWORD` (`$env:ADMIN_PASSWORD="..."`).
+Para entrar se usa una cuenta de prueba por rol: `admin@` (Administrador de Sistemas), `general@`, `eventos@`, `almacen@`, `reservas@`, `seguridad@`, `cajero@`, `bartender@`, `promotor@` (Daniela Ríos) y `cliente@`, todas con `@discotecamia.test.com`. El personal entra por "Acceso al personal" y el cliente por "Iniciar sesión". La contraseña es la misma para todas: se genera al arrancar y aparece **una vez** en la consola, en la línea `Cuentas de demostración ... creada(s) con la contraseña generada: ...`. Para elegirla, se define antes `ADMIN_PASSWORD` (`$env:ADMIN_PASSWORD="..."`).
 
 **Con MySQL.** La clave no va en ningún archivo del proyecto; cada uno la define en su PC:
 
@@ -31,7 +31,7 @@ Luego se abre http://localhost:8080. La base `discoteca_mia` se crea sola, y Hib
 
 Con MySQL **no** se cargan datos de ejemplo. Ningún CUS crea mesas/boxes, productos, proveedores ni boletos, así que esas pantallas quedan vacías hasta que el grupo cargue esos datos (por ejemplo, desde su script SQL) [verificar].
 
-**Datos de ejemplo en MySQL** (para probar todo). Se ejecuta una sola vez con el sistema detenido. Crea un usuario por rol (`reservas@`, `cajero@`, etc. con `@miaclub.test`), eventos, mesas, productos, proveedores, boletos, promotores e invitados. No borra ni duplica lo que ya existe. La contraseña de los usuarios nuevos sale una vez en la consola, salvo que se defina antes `ADMIN_PASSWORD`. Luego se detiene con Ctrl+C y se arranca normal con `spring-boot:run`.
+**Datos de ejemplo en MySQL** (para probar todo). Se ejecuta una sola vez con el sistema detenido. Crea una cuenta por rol (`reservas@`, `cajero@`, etc. con `@discotecamia.test.com`), eventos, mesas, productos, proveedores, boletos, promotores e invitados. No borra ni duplica lo que ya existe. La contraseña de los usuarios nuevos sale una vez en la consola, salvo que se defina antes `ADMIN_PASSWORD`. Luego se detiene con Ctrl+C y se arranca normal con `spring-boot:run`.
 
 ```
 .\mvnw.cmd spring-boot:test-run "-Dspring-boot.run.arguments=--spring.datasource.url=jdbc:mysql://localhost:3306/discoteca_mia?serverTimezone=America/Lima --spring.datasource.username=root --spring.datasource.password= --spring.jpa.hibernate.ddl-auto=update"
@@ -39,7 +39,7 @@ Con MySQL **no** se cargan datos de ejemplo. Ningún CUS crea mesas/boxes, produ
 
 Importante: `--spring.jpa.hibernate.ddl-auto=update` es obligatorio. Sin él se usa la configuración de pruebas (`create-drop`), que **borra las tablas** al cerrar.
 
-La primera vez, si `tblUsuario` está vacía, se crea un solo usuario Administrador de Sistemas. Su correo es `ADMIN_CORREO` (si no se define, `admin@miaclub.test`) y su clave es `ADMIN_PASSWORD`. Conviene definir las dos antes del primer arranque, igual que `DB_PASSWORD`. Si no se define la clave, se genera una y se muestra en la consola.
+Al arrancar se crean las cuentas de prueba que falten (una por rol, `@discotecamia.test.com`) con la clave `ADMIN_PASSWORD`. Conviene definirla antes del primer arranque, igual que `DB_PASSWORD`. Si no se define la clave, se genera una y se muestra en la consola.
 
 **Pruebas:** `./mvnw test`
 

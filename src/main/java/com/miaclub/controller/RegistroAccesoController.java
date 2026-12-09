@@ -19,15 +19,18 @@ public class RegistroAccesoController {
         this.accesoService = accesoService;
     }
 
+    /** volver=comisiones si lo invocó Registrar Comisiones (<<include>>). */
     @GetMapping
-    public String formulario(Model model) {
+    public String formulario(@RequestParam(required = false) String volver, Model model) {
         model.addAttribute("criterios", new ConsultarRegistroDeAccesoDTO());
+        model.addAttribute("volver", volver);
         return vista(model);
     }
 
     @PostMapping
     public String buscar(@Valid @ModelAttribute("criterios") ConsultarRegistroDeAccesoDTO dto, BindingResult errores,
-                         Model model) {
+                         @RequestParam(required = false) String volver, Model model) {
+        model.addAttribute("volver", volver);
         if (!errores.hasErrors()) {                        // ¿Cuadro combinado "Evento" vacío? -> no
             model.addAttribute("ingresos", accesoService.consultarIngresos(dto));   // grilla "Ingresos"
         }

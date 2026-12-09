@@ -28,10 +28,18 @@ public class OrdenCompraController {
 
     // ---------- Registrar Orden de Compra (Encargado de Almacén) ----------
 
+    /** productos llega de Consultar Stock (su <<include>>): se sugiere la cantidad para llegar al stock mínimo. */
     @GetMapping("/orden")
-    public String formulario(Model model) {
+    public String formulario(@RequestParam(required = false) List<Long> productos, Model model) {
         RegistrarOrdenDeCompraDTO dto = new RegistrarOrdenDeCompraDTO();
         dto.setLineas(ordenService.filasDetalle());
+        if (productos != null) {
+            var porId = ordenService.productosPorId();
+            dto.getLineas().stream().filter(l -> productos.contains(l.getIdProducto())).forEach(l -> {
+                var p = porId.get(l.getIdProducto());
+                l.setCantidad(Math.max(p.getStockMinimo() - p.getStockActual(), 1));
+            });
+        }
         model.addAttribute("registro", dto);
         return vista(model);
     }
@@ -80,15 +88,19 @@ public class OrdenCompraController {
 
     // ---------- Consultar Orden de Compra ----------
 
+    /** volver=autorizar (Actualizar Orden de Compra) o volver=ingreso (Registrar Ingreso de Producto): <<include>>. */
     @GetMapping("/ordenes")
-    public String ordenes(Model model) {
+    public String ordenes(@RequestParam(required = false) String volver, Model model) {
+        model.addAttribute("volver", volver);
         model.addAttribute("criterios", new ConsultarOrdenDeCompraDTO());
         model.addAttribute("proveedores", ordenService.listarProveedores());
         return "abastecimiento/ordenes";
     }
 
     @PostMapping("/ordenes")
-    public String buscar(@ModelAttribute("criterios") ConsultarOrdenDeCompraDTO dto, Model model) {
+    public String buscar(@ModelAttribute("criterios") ConsultarOrdenDeCompraDTO dto,
+                         @RequestParam(required = false) String volver, Model model) {
+        model.addAttribute("volver", volver);
         model.addAttribute("resultado", ordenService.consultarOrdenes(dto));   // grilla "Órdenes de compra"
         model.addAttribute("proveedores", ordenService.listarProveedores());
         return "abastecimiento/ordenes";

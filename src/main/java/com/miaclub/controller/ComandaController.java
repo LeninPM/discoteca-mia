@@ -34,10 +34,12 @@ public class ComandaController {
 
     // ---------- Registrar Comanda ----------
 
+    /** idProducto llega de Consultar Catálogo (su <<include>>). */
     @GetMapping({"/formulario", "/formulario/agregar"})
-    public String formulario(Model model, HttpSession sesion) {
+    public String formulario(@RequestParam(required = false) Long idProducto, Model model, HttpSession sesion) {
         RegistrarComandaDTO dto = new RegistrarComandaDTO();
         dto.setIdMesaBox((Long) sesion.getAttribute(PEDIDO_MESA));
+        dto.setIdProducto(idProducto);
         model.addAttribute("linea", dto);
         return vistaFormulario(model, sesion);
     }

@@ -5,13 +5,14 @@
 <main class="space-y-6">
     <form th:action="@{/campanas/registro-acceso}" th:object="${criterios}" method="post"
           class="card bg-base-100 shadow p-6 space-y-4">
-        <h1 class="text-2xl font-bold">Registro de acceso</h1>
+        <h1 class="text-2xl font-bold">Consultar registro de acceso</h1>
+        <input type="hidden" name="volver" th:value="${volver}">
         <div class="grid md:grid-cols-2 gap-4">
             <div th:replace="~{fragments/campos :: comboId('idEvento', 'Evento', ${eventos})}"></div>
             <div th:replace="~{fragments/campos :: comboId('idPromotor', 'Promotor', ${promotores})}"></div>
         </div>
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="${volver == 'comisiones'} ? @{/campanas/comisiones} : @{/panel}" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Buscar</button>
         </div>
     </form>
@@ -30,6 +31,12 @@
             </tr>
             </tbody>
         </table>
+        <!-- Devuelve evento y promotor a Registrar Comisiones (<<include>>) -->
+        <a th:if="${volver == 'comisiones' and criterios.idPromotor != null}"
+           th:href="@{/campanas/comisiones(idEvento=${criterios.idEvento}, idPromotor=${criterios.idPromotor})}"
+           class="btn btn-primary btn-sm mt-4">Usar este evento y promotor en la comisión</a>
+        <p th:if="${volver == 'comisiones' and criterios.idPromotor == null}" class="text-sm text-[#B8BCC8] mt-4">
+            Elija un promotor y busque de nuevo para enviarlo a Registrar comisiones.</p>
     </div>
 </main>
 </body>

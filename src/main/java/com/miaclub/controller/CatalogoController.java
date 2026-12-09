@@ -19,14 +19,18 @@ public class CatalogoController {
         this.catalogoService = catalogoService;
     }
 
+    /** volver=comanda si lo invocó Registrar Comanda (<<include>>). */
     @GetMapping
-    public String formulario(Model model) {
+    public String formulario(@RequestParam(required = false) String volver, Model model) {
+        model.addAttribute("volver", volver);
         model.addAttribute("criterio", new ConsultarCatalogoDTO());
         return vista(model);
     }
 
     @PostMapping
-    public String buscar(@Valid @ModelAttribute("criterio") ConsultarCatalogoDTO dto, BindingResult errores, Model model) {
+    public String buscar(@Valid @ModelAttribute("criterio") ConsultarCatalogoDTO dto, BindingResult errores,
+                         @RequestParam(required = false) String volver, Model model) {
+        model.addAttribute("volver", volver);
         if (!errores.hasErrors()) {                        // ¿Cuadro combinado "Categoría" vacío? -> no
             model.addAttribute("productos", catalogoService.consultarCatalogo(dto));   // grilla "Catálogo"
         }

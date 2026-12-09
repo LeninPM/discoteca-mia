@@ -27,15 +27,23 @@ public class ComisionController {
 
     // ---------- Registrar Comisiones ----------
 
+    /** idEvento/idPromotor llegan de Consultar Registro de Acceso (su <<include>>); volver=liquidacion si lo invocó Registrar Liquidación. */
     @GetMapping("/comisiones")
-    public String comisiones(Model model) {
-        model.addAttribute("comision", new RegistrarComisionesDTO());
+    public String comisiones(@RequestParam(required = false) Long idEvento, @RequestParam(required = false) Long idPromotor,
+                             @RequestParam(required = false) String volver, Model model) {
+        RegistrarComisionesDTO dto = new RegistrarComisionesDTO();
+        dto.setIdEvento(idEvento);
+        dto.setIdPromotor(idPromotor);
+        model.addAttribute("comision", dto);
+        model.addAttribute("volver", volver);
         return vistaCombos(model, "campanas/comisiones");
     }
 
     @PostMapping("/comisiones")
     public String registrarComision(@Valid @ModelAttribute("comision") RegistrarComisionesDTO dto, BindingResult errores,
+                                    @RequestParam(required = false) String volver,
                                     @SessionAttribute("usuario") Usuario usuario, Model model, RedirectAttributes redirect) {
+        model.addAttribute("volver", volver);
         if (errores.hasErrors()) {
             return vistaCombos(model, "campanas/comisiones");
         }
@@ -43,14 +51,23 @@ public class ComisionController {
         redirect.addFlashAttribute("ok", "Comisión registrada correctamente");
         redirect.addFlashAttribute("calculo", comision.getCantidadIngresos() + " ingresos - comisión S/ "
                 + comision.getMontoComision());
+        if ("liquidacion".equals(volver)) {             // devuelve evento y promotor a Registrar Liquidación
+            redirect.addFlashAttribute("comisionRegistrada", dto);
+            return "redirect:/campanas/comisiones?volver=liquidacion";
+        }
         return "redirect:/campanas/comisiones";
     }
 
     // ---------- Registrar y Actualizar Liquidación (misma plantilla) ----------
 
+    /** idEvento/idPromotor llegan de Registrar Comisiones (su <<include>>). */
     @GetMapping("/liquidacion")
-    public String liquidacion(Model model) {
-        model.addAttribute("registro", new RegistrarLiquidacionDTO());
+    public String liquidacion(@RequestParam(required = false) Long idEvento, @RequestParam(required = false) Long idPromotor,
+                              Model model) {
+        RegistrarLiquidacionDTO dto = new RegistrarLiquidacionDTO();
+        dto.setIdEvento(idEvento);
+        dto.setIdPromotor(idPromotor);
+        model.addAttribute("registro", dto);
         return vistaLiquidacion(model);
     }
 
@@ -69,7 +86,7 @@ public class ComisionController {
     @GetMapping("/liquidacion/actualizar")
     public String liquidacionActualizar(@RequestParam(required = false) Long id, Model model) {
         if (id == null) {
-            return liquidacion(model);
+            return liquidacion(null, null, model);
         }
         model.addAttribute("cambio", comisionService.buscarParaActualizar(id));
         return vistaLiquidacion(model);

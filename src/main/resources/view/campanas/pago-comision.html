@@ -7,7 +7,7 @@
 
     <form th:if="${pago.idLiquidacion != null}" th:action="@{/campanas/pago-comision}" th:object="${pago}" method="post"
           class="card bg-base-100 shadow p-6 space-y-4">
-        <h1 class="text-2xl font-bold" th:text="|Registrar pago de la liquidación N.° ${pago.idLiquidacion}|">Registrar pago</h1>
+        <h1 class="text-2xl font-bold" th:text="${pago.idLiquidacion} != null ? |Registrar pago de comisión - liquidación N.° ${pago.idLiquidacion}| : 'Registrar pago de comisión'">Registrar pago de comisión</h1>
         <input type="hidden" th:field="*{idLiquidacion}">
         <div class="grid md:grid-cols-2 gap-4">
             <div th:replace="~{fragments/campos :: combo('metodoPago', 'Método de pago', ${metodos})}"></div>

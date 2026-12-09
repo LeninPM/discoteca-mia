@@ -57,7 +57,7 @@ public class ReclamoServiceImpl implements IReclamoService {
             throw new ReglaNegocioException("Complete todos los campos");
         }
         if (reclamoRepository.existsByIdOrden(dto.getIdOrden())) {
-            throw new ReglaNegocioException("Ya existe un reclamo para este ingreso");   // ¿Reclamo ya registrado? -> sí
+            throw new ReglaNegocioException("Ya existe un reclamo para este producto");   // ¿Reclamo ya registrado? -> sí
         }
         Reclamo reclamo = reclamoRepository.save(mapper.aEntidad(dto));   // Registrar reclamo
         eventos.publishEvent(new OperacionRealizadaEvent("Registrar Reclamo", usuario,

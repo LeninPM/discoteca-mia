@@ -17,6 +17,13 @@
                 <button type="submit" class="btn">Ver detalle</button>
             </div>
         </label>
+        <div class="flex gap-2">
+            <!-- <<include>> Consultar Orden de Compra: abre su pantalla y devuelve la orden autorizada elegida -->
+            <a th:href="@{/abastecimiento/ordenes(volver='ingreso')}" class="btn btn-outline btn-sm">Consultar orden de compra</a>
+            <!-- <<extend>> Registrar Reclamo: si lo recibido no cuadra con lo pedido -->
+            <a th:href="${ingreso.idOrden != null} ? @{/abastecimiento/reclamo(idOrden=${ingreso.idOrden})} : @{/abastecimiento/reclamo}"
+               class="btn btn-outline btn-sm">Registrar reclamo</a>
+        </div>
     </form>
 
     <!-- Grilla "Detalle" con la columna "Recibido" -->

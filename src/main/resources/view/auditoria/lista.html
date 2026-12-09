@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
-<head><title>Log de auditoría</title></head>
+<head><title>Consultar log de auditoría</title></head>
 <body>
 <main class="space-y-6">
     <form th:action="@{/auditoria/lista}" th:object="${criterios}" method="post"
           class="card bg-base-100 shadow p-6 space-y-4">
-        <h1 class="text-2xl font-bold">Log de auditoría</h1>
+        <h1 class="text-2xl font-bold">Consultar log de auditoría</h1>
         <div class="grid md:grid-cols-3 gap-4">
             <div th:replace="~{fragments/campos :: campoTexto('fechaInicio', 'Fecha inicio', 'date')}"></div>
             <div th:replace="~{fragments/campos :: campoTexto('fechaFin', 'Fecha fin', 'date')}"></div>
             <div th:replace="~{fragments/campos :: combo('usuario', 'Usuario', ${usuarios})}"></div>
         </div>
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="@{/panel}" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Buscar</button>
         </div>
     </form>

@@ -7,17 +7,24 @@
         <h2 class="text-xl font-bold">Comisión calculada</h2>
         <p th:text="${calculo}"></p>
         <p class="text-sm">Queda "Por liquidar". Siguiente paso: Registrar liquidación.</p>
+        <!-- Devuelve evento y promotor a Registrar Liquidación (<<include>>) -->
+        <a th:if="${volver == 'liquidacion' and comisionRegistrada != null}"
+           th:href="@{/campanas/liquidacion(idEvento=${comisionRegistrada.idEvento}, idPromotor=${comisionRegistrada.idPromotor})}"
+           class="btn btn-primary btn-sm mt-3 self-start">Usar esta comisión en la liquidación</a>
     </div>
 
     <form th:action="@{/campanas/comisiones}" th:object="${comision}" method="post"
           class="card bg-base-100 shadow p-6 space-y-4">
         <h1 class="text-2xl font-bold">Registrar comisiones</h1>
+        <input type="hidden" name="volver" th:value="${volver}">
         <div class="grid md:grid-cols-2 gap-4">
             <div th:replace="~{fragments/campos :: comboId('idEvento', 'Evento', ${eventos})}"></div>
             <div th:replace="~{fragments/campos :: comboId('idPromotor', 'Promotor', ${promotores})}"></div>
         </div>
+        <!-- <<include>> Consultar Registro de Acceso: abre su pantalla y devuelve el evento y el promotor -->
+        <a th:href="@{/campanas/registro-acceso(volver='comisiones')}" class="btn btn-outline btn-sm">Consultar registro de acceso</a>
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="${volver == 'liquidacion'} ? @{/campanas/liquidacion} : @{/panel}" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Registrar</button>
         </div>
     </form>

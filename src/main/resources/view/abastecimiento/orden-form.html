@@ -8,6 +8,8 @@
           class="card bg-base-100 shadow p-6 space-y-4">
         <h1 class="text-2xl font-bold">Registrar orden de compra</h1>
         <div th:replace="~{fragments/campos :: comboId('idProveedor', 'Proveedor', ${proveedores})}"></div>
+        <!-- <<include>> Consultar Stock: abre su pantalla y devuelve los productos a reponer con su cantidad -->
+        <a th:href="@{/abastecimiento/stock(volver='orden')}" class="btn btn-outline btn-sm">Consultar stock</a>
         <!-- Grilla "Detalle de compra": se pide solo lo que tenga cantidad -->
         <div class="overflow-x-auto">
             <span class="label-text">Detalle de compra</span>
@@ -28,7 +30,7 @@
             </table>
         </div>
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="@{/panel}" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Registrar</button>
         </div>
     </form>
@@ -36,7 +38,10 @@
     <!-- Actualizar Orden de Compra: grilla "Órdenes pendientes" -->
     <th:block th:if="${cambio != null}">
         <div class="card bg-base-100 shadow p-6 overflow-x-auto">
-            <h1 class="text-2xl font-bold mb-4">Órdenes pendientes</h1>
+            <h1 class="text-2xl font-bold mb-4">Actualizar orden de compra</h1>
+            <!-- <<include>> Consultar Orden de Compra: abre su pantalla y devuelve la orden elegida -->
+            <a th:href="@{/abastecimiento/ordenes(volver='autorizar')}" class="btn btn-outline btn-sm mb-4">Consultar orden de compra</a>
+            <h2 class="text-lg font-bold mb-2">Órdenes pendientes</h2>
             <table class="table table-zebra">
                 <thead><tr><th>Código</th><th>Fecha</th><th>Proveedor</th><th>Detalle</th><th>Total</th><th>Estado</th><th></th></tr></thead>
                 <tbody>

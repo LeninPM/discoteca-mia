@@ -12,8 +12,10 @@
             <div th:replace="~{fragments/campos :: campoTexto('fecha', 'Fecha', 'date')}"></div>
             <div th:replace="~{fragments/campos :: campoTexto('precioEntrada', 'Precio de entrada', 'number')}"></div>
         </div>
+        <!-- <<extend>> Actualizar Estado de Evento: opción que se puede tomar desde Registrar Evento Temático -->
+        <a th:href="@{/eventos/lista}" class="btn btn-outline btn-sm">Actualizar estado de evento</a>
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="@{/panel}" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Registrar</button>
         </div>
     </form>

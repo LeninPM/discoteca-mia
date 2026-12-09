@@ -252,7 +252,7 @@ class AbastecimientoTest {
         void registraUnoPorIngreso() throws Exception {
             OrdenCompra o = orden(OrdenCompra.AUTORIZADA, 24);
             mvc.perform(reclamar(o)).andExpect(flash().attribute("ok", "Reclamo registrado correctamente"));
-            mvc.perform(reclamar(o)).andExpect(flash().attribute("error", "Ya existe un reclamo para este ingreso"));
+            mvc.perform(reclamar(o)).andExpect(flash().attribute("error", "Ya existe un reclamo para este producto"));
             assertThat(reclamos.count()).isEqualTo(1);
         }
     }
@@ -263,7 +263,7 @@ class AbastecimientoTest {
         @Test
         void sinCodigoNiFechas() throws Exception {
             mvc.perform(post("/abastecimiento/ordenes").sessionAttr("usuario", almacen))
-                    .andExpect(flash().attribute("error", "Ingrese el código o las fechas de inicio y fin"));
+                    .andExpect(flash().attribute("error", "Ingrese el código y las fechas de inicio y fin"));
         }
 
         @Test

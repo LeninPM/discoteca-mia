@@ -121,7 +121,7 @@ Lee también `AGENTS.md` (reglas de código) y `README.md` (cómo ejecutar y rec
 - Confirmado el 01/12: con `JAVA_HOME` en `jdk-21`, `mvn test` pasa (5/5) y `mvn spring-boot:test-run` levanta en http://localhost:8080/reservas/abono.
 
 ## Rama `claude/dazzling-rubin-xavxe0` (06/12): integración de la versión de la compañera
-- Código de la compañera del 03/12 sobre este `main`: Spring Security (CSRF, roles), portada pública (`PublicoController`, `view/publico/inicio.html`), scripts `database/schema-core.sql` y `demo-data.sql`, restablecimiento de contraseña por el administrador.
+- Código de la compañera del 03/12 sobre este `main`: Spring Security (CSRF, roles), portada pública (`PublicoController`, `view/publico/inicio.html`), scripts `database/schema-core.sql` (hoy reemplazado por `database/schema.sql`) y `demo-data.sql`, restablecimiento de contraseña por el administrador.
 - Revisión del 06/12:
   - Ella había escrito las contraseñas de 4 cuentas de demostración en `UsuarioInicial`; se volvió a `ADMIN_PASSWORD` (variable de entorno; si no existe, se genera y sale en consola).
   - Pantallas movidas de `templates/` a `src/main/resources/view` (`spring.thymeleaf.prefix=classpath:/view/`), pedido del profesor.
@@ -135,6 +135,22 @@ Lee también `AGENTS.md` (reglas de código) y `README.md` (cómo ejecutar y rec
   - Código y diagramas de componentes coinciden archivo por archivo (modelo **v8**), salvo `MiaClubApplication` y `UsuarioInicial`, que son de arranque.
   - `mvn test`: 83 de 111 pasan; las 28 que fallan son de los módulos desactivados.
 - **Pendiente del grupo antes de unir a `main`:** alcance de 3 módulos (Reservas, Control de Acceso, Seguridad) o los 7. Si son 7, faltan los `<<include>>` de Orden de Compra, Comanda, Comisiones, Liquidación, Evento Temático y Asignación de Promotores.
+
+## Integración en `main` (09/12): los 7 módulos con las correcciones del profesor
+- Decisión del grupo: se trabaja en `main` con **todo** (7 módulos, 40 CUS). Se partió de la integración de la compañera (con Registrar Reserva y Recuperar Contraseña) y se devolvieron los 4 módulos que ella había recortado: permisos (`SesionInterceptor`), lista de roles (`Usuario.ROLES`), cuentas demo y menú.
+- Cuentas demo (`UsuarioInicial`, clave = `ADMIN_PASSWORD` o generada en consola): `admin@`, `reservas@`, `seguridad@`, `cliente@`, `general@`, `eventos@`, `almacen@`, `cajero@`, `bartender@` y `promotor@discotecamia.test.com`. La cuenta promotor es **Daniela Ríos**; con `test-run` tiene 3 invitados en "Noche de Salsa" (2 ingresaron).
+- Menú y títulos con el **nombre exacto de cada CUS** (corrección de etiquetas). "Cancelar" vuelve a `/panel`, no a la portada.
+- `<<include>>` y `<<extend>>` del modelo de casos de uso, todos con el mismo patrón: botón en el CUS base que abre la pantalla del incluido con `?volver=`, y botón "Usar…" que devuelve el dato al base (`IncludeTest`, 8 pruebas):
+  - Asignación de Promotores → Consultar Lista de Promotores (devuelve el evento y marca los ya asignados).
+  - Registrar Comisiones → Consultar Registro de Acceso; Registrar Liquidación → Registrar Comisiones.
+  - Registrar Orden de Compra → Consultar Stock (devuelve productos y sugiere la cantidad hasta el mínimo).
+  - Actualizar Orden de Compra y Registrar Ingreso de Producto → Consultar Orden de Compra. Registrar Reclamo (extend) desde Ingreso de Producto.
+  - Registrar Comanda → Consultar Catálogo; Actualizar Comanda → Registrar Transacción → Registrar Comprobante de Pago.
+  - Actualizar Estado de Evento (extend) desde Registrar Evento Temático. Registrar Evento → Registrar Envío ya existía.
+- Verificado contra el modelo v9: los nombres de los 40 diagramas de componentes existen en el código; los 134 mensajes de los DAS están en el código (se ajustaron 2 textos de Abastecimiento al DAS). Se quitó de `UsuarioController` un `IAutenticacionService` que no se usaba y no estaba dibujado.
+- `database/schema.sql`: las 24 tablas, generado desde las entidades con el dialecto de MySQL.
+- `mvn test`: 211/211.
+- [verificar] En Actualizar Comanda, "Registrar comprobante de pago" solo lista comandas ya cobradas: primero va Registrar Transacción.
 
 ## Pendientes
 1. ~~Confirmar Java y que levante~~ Hecho. El 01/12 se creó la variable de **usuario** `JAVA_HOME=C:\Program Files\Java\jdk-21`, que tiene prioridad sobre la de sistema (sigue en `jdk-20`, sin tocar).

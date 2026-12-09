@@ -19,7 +19,7 @@
             <span class="text-error text-sm" th:if="${#fields.hasErrors('mensaje')}" th:errors="*{mensaje}"></span>
         </label>
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="@{/panel}" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Enviar</button>
         </div>
     </form>

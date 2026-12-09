@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
-<head><title>Boleto de acceso</title></head>
+<head><title>Consultar boleto de acceso</title></head>
 <body>
 <main class="space-y-6">
     <form th:action="@{/acceso/boleto}" th:object="${criterio}" method="post"
           class="card bg-base-100 shadow p-6 space-y-4">
-        <h1 class="text-2xl font-bold">Boleto de acceso</h1>
+        <h1 class="text-2xl font-bold">Consultar boleto de acceso</h1>
         <input type="hidden" name="volver" th:value="${volver}">
         <div th:replace="~{fragments/campos :: campoTexto('codigo', 'Código', 'text')}"></div>
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="${volver == 'ingreso'} ? @{/acceso/ingreso} : @{/panel}" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Buscar</button>
         </div>
     </form>

@@ -11,8 +11,10 @@
             <div th:replace="~{fragments/campos :: comboId('idEvento', 'Evento', ${eventos})}"></div>
             <div th:replace="~{fragments/campos :: comboId('idPromotor', 'Promotor', ${promotores})}"></div>
         </div>
+        <!-- <<include>> Registrar Comisiones: abre su pantalla y devuelve el evento y el promotor -->
+        <a th:href="@{/campanas/comisiones(volver='liquidacion')}" class="btn btn-outline btn-sm">Registrar comisiones</a>
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="@{/panel}" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Registrar</button>
         </div>
     </form>

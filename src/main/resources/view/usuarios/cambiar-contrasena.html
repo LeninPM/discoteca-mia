@@ -10,7 +10,7 @@
         <div th:replace="~{fragments/campos :: campoTexto('nuevaContrasena', 'Nueva contraseña', 'password')}"></div>
         <div th:replace="~{fragments/campos :: campoTexto('confirmarContrasena', 'Confirmar contraseña', 'password')}"></div>
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="@{/panel}" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Cambiar</button>
         </div>
     </form>

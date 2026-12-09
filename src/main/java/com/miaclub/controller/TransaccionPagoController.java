@@ -22,15 +22,22 @@ public class TransaccionPagoController {
         this.transaccionService = transaccionService;
     }
 
+    /** idComanda y volver=liquidar llegan de Actualizar Comanda (su <<include>>). */
     @GetMapping
-    public String formulario(Model model) {
-        model.addAttribute("transaccion", new RegistrarTransaccionDTO());
+    public String formulario(@RequestParam(required = false) Long idComanda, @RequestParam(required = false) String volver,
+                             Model model) {
+        RegistrarTransaccionDTO dto = new RegistrarTransaccionDTO();
+        dto.setIdComanda(idComanda);
+        model.addAttribute("transaccion", dto);
+        model.addAttribute("volver", volver);
         return vista(model);
     }
 
     @PostMapping
     public String registrar(@Valid @ModelAttribute("transaccion") RegistrarTransaccionDTO dto, BindingResult errores,
+                            @RequestParam(required = false) String volver,
                             @SessionAttribute("usuario") Usuario usuario, Model model, RedirectAttributes redirect) {
+        model.addAttribute("volver", volver);
         if (errores.hasErrors()) {
             return vista(model);
         }
@@ -41,6 +48,9 @@ public class TransaccionPagoController {
                 + " - cobrado S/ " + transaccion.getMonto()
                 + (vuelto.signum() > 0 ? " - vuelto S/ " + vuelto : "")
                 + (transaccion.getCodigoAutorizacion() == null ? "" : ", autorización " + transaccion.getCodigoAutorizacion()));
+        if ("liquidar".equals(volver)) {               // sigue con el otro <<include>> de Actualizar Comanda
+            return "redirect:/comanda/comprobante?volver=liquidar&idComanda=" + transaccion.getIdComanda();
+        }
         return "redirect:/comanda/transaccion";
     }
 

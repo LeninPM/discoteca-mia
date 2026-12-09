@@ -11,7 +11,7 @@
         <div th:replace="~{eventos/presupuesto-form :: grillaConceptos}"></div>
         <div th:replace="~{fragments/campos :: campoTexto('montoTotal', 'Monto total', 'number')}"></div>
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="@{/panel}" class="btn">Cancelar</a>
             <a th:if="${presupuestoRegistrado}" th:href="@{/eventos/presupuesto/actualizar(id=${presupuestoRegistrado})}"
                class="btn btn-secondary">Actualizar presupuesto</a>
             <button type="submit" class="btn btn-primary">Registrar</button>

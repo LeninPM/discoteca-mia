@@ -1,5 +1,8 @@
 package com.miaclub.controller;
 
+import java.util.List;
+import java.util.ArrayList;
+import com.miaclub.model.exception.ReglaNegocioException;
 import com.miaclub.model.dto.ConsultarListaDePromotoresDTO;
 import com.miaclub.model.dto.RegistrarAsignacionDePromotoresDTO;
 import com.miaclub.model.entity.Usuario;
@@ -24,15 +27,18 @@ public class PromotorController {
 
     // ---------- Consultar Lista de Promotores ----------
 
+    /** volver=asignacion si lo invocó Registrar Asignación de Promotores (<<include>>). */
     @GetMapping("/promotores")
-    public String lista(Model model) {
+    public String lista(@RequestParam(required = false) String volver, Model model) {
         model.addAttribute("criterios", new ConsultarListaDePromotoresDTO());
+        model.addAttribute("volver", volver);
         return vistaLista(model);
     }
 
     @PostMapping("/promotores")
     public String buscar(@Valid @ModelAttribute("criterios") ConsultarListaDePromotoresDTO dto, BindingResult errores,
-                         Model model) {
+                         @RequestParam(required = false) String volver, Model model) {
+        model.addAttribute("volver", volver);
         if (!errores.hasErrors()) {                        // ¿Cuadro combinado "Evento" vacío? -> no
             model.addAttribute("promotores", promotorService.consultarLista(dto));   // grilla "Promotores"
         }
@@ -46,9 +52,23 @@ public class PromotorController {
 
     // ---------- Registrar Asignación de Promotores ----------
 
+    /** idEvento llega de Consultar Lista de Promotores (su <<include>>) con los promotores que ya tiene asignados. */
     @GetMapping("/asignacion")
-    public String asignacion(Model model) {
-        model.addAttribute("asignacion", new RegistrarAsignacionDePromotoresDTO());
+    public String asignacion(@RequestParam(required = false) Long idEvento, Model model) {
+        RegistrarAsignacionDePromotoresDTO dto = new RegistrarAsignacionDePromotoresDTO();
+        dto.setIdEvento(idEvento);
+        model.addAttribute("asignacion", dto);
+        if (idEvento != null) {
+            ConsultarListaDePromotoresDTO criterios = new ConsultarListaDePromotoresDTO();
+            criterios.setIdEvento(idEvento);
+            List<Long> yaAsignados = new ArrayList<>();
+            try {
+                promotorService.consultarLista(criterios).forEach(p -> yaAsignados.add(p.getIdPromotor()));
+            } catch (ReglaNegocioException sinPromotores) {
+                // el evento aún no tiene promotores asignados
+            }
+            model.addAttribute("yaAsignados", yaAsignados);
+        }
         return vistaAsignacion(model);
     }
 

@@ -20,9 +20,14 @@ public class ComprobantePagoController {
         this.comprobanteService = comprobanteService;
     }
 
+    /** idComanda y volver=liquidar llegan de Actualizar Comanda (su <<include>>). */
     @GetMapping
-    public String formulario(Model model) {
-        model.addAttribute("comprobanteForm", new RegistrarComprobanteDePagoDTO());
+    public String formulario(@RequestParam(required = false) Long idComanda, @RequestParam(required = false) String volver,
+                             Model model) {
+        RegistrarComprobanteDePagoDTO dto = new RegistrarComprobanteDePagoDTO();
+        dto.setIdComanda(idComanda);
+        model.addAttribute("comprobanteForm", dto);
+        model.addAttribute("volver", volver);
         model.addAttribute("comandas", comprobanteService.listarComandasLiquidadas());
         model.addAttribute("tipos", ComprobantePago.TIPOS);
         return "comanda/comprobante";
@@ -30,10 +35,11 @@ public class ComprobantePagoController {
 
     @PostMapping
     public String registrar(@ModelAttribute("comprobanteForm") RegistrarComprobanteDePagoDTO dto,
+                            @RequestParam(required = false) String volver,
                             @SessionAttribute("usuario") Usuario usuario, RedirectAttributes redirect) {
         ComprobantePago comprobante = comprobanteService.registrarComprobante(dto, usuario.getCorreo());
         redirect.addFlashAttribute("ok", "Comprobante registrado correctamente");   // [verificar] el DAS no tiene mensaje final
         redirect.addFlashAttribute("comprobante", comprobante);                     // se muestra con el botón "Imprimir"
-        return "redirect:/comanda/comprobante";
+        return "liquidar".equals(volver) ? "redirect:/comanda/comprobante?volver=liquidar" : "redirect:/comanda/comprobante";
     }
 }

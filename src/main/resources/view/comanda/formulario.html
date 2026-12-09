@@ -12,6 +12,8 @@
           class="card bg-base-100 shadow p-6 space-y-4">
         <h1 class="text-2xl font-bold">Registrar comanda</h1>
         <div th:replace="~{fragments/campos :: comboId('idMesaBox', 'Mesa/Box', ${mesas})}"></div>
+        <!-- <<include>> Consultar Catálogo: abre su pantalla y devuelve el producto elegido -->
+        <a th:href="@{/comanda/catalogo(volver='comanda')}" class="btn btn-outline btn-sm">Consultar catálogo</a>
         <div class="overflow-x-auto">
             <span class="label-text">Catálogo</span>
             <table class="table table-sm">

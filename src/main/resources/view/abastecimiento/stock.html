@@ -6,22 +6,26 @@
     <form th:action="@{/abastecimiento/stock}" th:object="${criterios}" method="post"
           class="card bg-base-100 shadow p-6 space-y-4">
         <h1 class="text-2xl font-bold">Consultar stock</h1>
+        <input type="hidden" name="volver" th:value="${volver}">
         <div class="grid md:grid-cols-2 gap-4">
             <div th:replace="~{fragments/campos :: campoTexto('producto', 'Producto', 'text')}"></div>
             <div th:replace="~{fragments/campos :: combo('categoria', 'Categoría', ${categorias})}"></div>
         </div>
         <div class="flex gap-2 justify-end">
-            <a th:href="@{/}" class="btn">Cancelar</a>
+            <a th:href="${volver == 'orden'} ? @{/abastecimiento/orden} : @{/panel}" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primary">Buscar</button>
         </div>
     </form>
 
     <!-- Grilla "Productos" -->
-    <div th:if="${productos != null}" class="card bg-base-100 shadow p-6 overflow-x-auto">
+    <form th:if="${productos != null}" th:action="@{/abastecimiento/orden}" method="get"
+          class="card bg-base-100 shadow p-6 overflow-x-auto">
         <table class="table table-zebra">
-            <thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock actual</th><th>Stock mínimo</th><th></th></tr></thead>
+            <thead><tr><th th:if="${volver == 'orden'}">Pedir</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock actual</th><th>Stock mínimo</th><th></th></tr></thead>
             <tbody>
             <tr th:each="p : ${productos}">
+                <td th:if="${volver == 'orden'}"><input type="checkbox" name="productos" th:value="${p.idProducto}"
+                                                        th:checked="${p.bajoMinimo()}" class="checkbox checkbox-sm"></td>
                 <td th:text="${p.nombre}"></td>
                 <td th:text="${p.categoria}"></td>
                 <td th:text="|S/ ${p.precio}|"></td>
@@ -31,7 +35,9 @@
             </tr>
             </tbody>
         </table>
-    </div>
+        <!-- Devuelve los productos marcados a Registrar Orden de Compra (<<include>>) -->
+        <button th:if="${volver == 'orden'}" type="submit" class="btn btn-primary btn-sm mt-4 self-start">Usar los productos marcados en la orden</button>
+    </form>
 </main>
 </body>
 </html>
