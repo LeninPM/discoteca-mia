@@ -12,18 +12,53 @@
     <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         <section th:if="${@sesionInterceptor.puedeVer(session.usuario, '/reservas/abono')}" class="card gap-4 bg-base-100 p-6">
             <span class="material-symbols-outlined text-3xl text-[#C8102E]">event_seat</span>
-            <div><h2 class="text-xl font-extrabold">Gestión de reservas</h2><p class="mt-2 text-sm text-[#B8BCC8]">Consulta disponibilidad, registra abonos y confirma reservas de boxes y mesas.</p></div>
-            <a href="/reservas/disponibilidad" class="btn btn-primary mt-auto">Abrir reservas ↗</a>
+            <div><h2 class="text-xl font-extrabold">Reservas de boxes y mesas</h2><p class="mt-2 text-sm text-[#B8BCC8]" th:text="${session.usuario.rol == 'Usuario'} ? 'Consulta disponibilidad, paga tu abono y reserva tu box o mesa.' : 'Consulta disponibilidad, registra abonos y confirma reservas de boxes y mesas.'">Consulta disponibilidad, registra abonos y confirma reservas de boxes y mesas.</p></div>
+            <a th:href="@{/reservas/disponibilidad}" class="btn btn-primary mt-auto">Abrir reservas ↗</a>
         </section>
         <section th:if="${@sesionInterceptor.puedeVer(session.usuario, '/acceso/ingreso')}" class="card gap-4 bg-base-100 p-6">
             <span class="material-symbols-outlined text-3xl text-[#1E6BFF]">qr_code_scanner</span>
-            <div><h2 class="text-xl font-extrabold">Control de acceso y aforo</h2><p class="mt-2 text-sm text-[#B8BCC8]">Valida boletos, consulta invitados y registra los ingresos al establecimiento.</p></div>
-            <a href="/acceso/ingreso" class="btn btn-primary mt-auto">Abrir control de acceso ↗</a>
+            <div><h2 class="text-xl font-extrabold">Control de acceso y aforo</h2><p class="mt-2 text-sm text-[#B8BCC8]">Valida boletos, consulta invitados y registra los ingresos al local.</p></div>
+            <a th:href="@{/acceso/ingreso}" class="btn btn-primary mt-auto">Abrir control de acceso ↗</a>
+        </section>
+        <section th:if="${@sesionInterceptor.puedeVer(session.usuario, '/eventos/registrar')}" class="card gap-4 bg-base-100 p-6">
+            <span class="material-symbols-outlined text-3xl text-[#C8102E]">celebration</span>
+            <div><h2 class="text-xl font-extrabold">Eventos temáticos</h2><p class="mt-2 text-sm text-[#B8BCC8]">Registra eventos, su presupuesto, asigna promotores y envía la información.</p></div>
+            <a th:href="@{/eventos/registrar}" class="btn btn-primary mt-auto">Abrir eventos ↗</a>
+        </section>
+        <section th:if="${@sesionInterceptor.puedeVer(session.usuario, '/campanas/formulario')}" class="card gap-4 bg-base-100 p-6">
+            <span class="material-symbols-outlined text-3xl text-[#1E6BFF]">campaign</span>
+            <div><h2 class="text-xl font-extrabold">Campañas y comisiones</h2><p class="mt-2 text-sm text-[#B8BCC8]">Registra campañas, consulta accesos y calcula y liquida comisiones.</p></div>
+            <a th:href="@{/campanas/formulario}" class="btn btn-primary mt-auto">Abrir campañas ↗</a>
+        </section>
+        <section th:if="${@sesionInterceptor.puedeVer(session.usuario, '/campanas/padron')}" class="card gap-4 bg-base-100 p-6">
+            <span class="material-symbols-outlined text-3xl text-[#1E6BFF]">groups</span>
+            <div><h2 class="text-xl font-extrabold">Padrón de invitados</h2><p class="mt-2 text-sm text-[#B8BCC8]">Registra a tus invitados para el evento de la campaña.</p></div>
+            <a th:href="@{/campanas/padron}" class="btn btn-primary mt-auto">Abrir padrón ↗</a>
+        </section>
+        <section th:if="${@sesionInterceptor.puedeVer(session.usuario, '/campanas/pago-comision')}" class="card gap-4 bg-base-100 p-6">
+            <span class="material-symbols-outlined text-3xl text-[#C8102E]">payments</span>
+            <div><h2 class="text-xl font-extrabold">Pago de comisiones</h2><p class="mt-2 text-sm text-[#B8BCC8]">Registra el pago de las comisiones liquidadas a los promotores.</p></div>
+            <a th:href="@{/campanas/pago-comision}" class="btn btn-primary mt-auto">Abrir pagos ↗</a>
+        </section>
+        <section th:if="${@sesionInterceptor.puedeVer(session.usuario, '/abastecimiento/ordenes')}" class="card gap-4 bg-base-100 p-6">
+            <span class="material-symbols-outlined text-3xl text-[#C8102E]">inventory_2</span>
+            <div><h2 class="text-xl font-extrabold">Abastecimiento de insumos</h2><p class="mt-2 text-sm text-[#B8BCC8]">Consulta stock, órdenes de compra, ingresos, reclamos y movimientos.</p></div>
+            <a th:href="@{/abastecimiento/ordenes}" class="btn btn-primary mt-auto">Abrir abastecimiento ↗</a>
+        </section>
+        <section th:if="${@sesionInterceptor.puedeVer(session.usuario, '/comanda/formulario')}" class="card gap-4 bg-base-100 p-6">
+            <span class="material-symbols-outlined text-3xl text-[#1E6BFF]">local_bar</span>
+            <div><h2 class="text-xl font-extrabold">Comanda</h2><p class="mt-2 text-sm text-[#B8BCC8]">Consulta el catálogo y registra los pedidos de la barra.</p></div>
+            <a th:href="@{/comanda/formulario}" class="btn btn-primary mt-auto">Abrir comanda ↗</a>
+        </section>
+        <section th:if="${@sesionInterceptor.puedeVer(session.usuario, '/comanda/liquidar')}" class="card gap-4 bg-base-100 p-6">
+            <span class="material-symbols-outlined text-3xl text-[#C8102E]">point_of_sale</span>
+            <div><h2 class="text-xl font-extrabold">Caja</h2><p class="mt-2 text-sm text-[#B8BCC8]">Cobra las comandas, registra transacciones y emite comprobantes.</p></div>
+            <a th:href="@{/comanda/liquidar}" class="btn btn-primary mt-auto">Abrir caja ↗</a>
         </section>
         <section th:if="${@sesionInterceptor.puedeVer(session.usuario, '/usuarios/gestion')}" class="card gap-4 bg-base-100 p-6">
             <span class="material-symbols-outlined text-3xl text-[#C8102E]">shield_person</span>
-            <div><h2 class="text-xl font-extrabold">Seguridad del sistema</h2><p class="mt-2 text-sm text-[#B8BCC8]">Administra cuentas, asigna roles y revisa el registro de auditoría.</p></div>
-            <a href="/usuarios/gestion" class="btn btn-primary mt-auto">Abrir seguridad ↗</a>
+            <div><h2 class="text-xl font-extrabold">Seguridad del sistema</h2><p class="mt-2 text-sm text-[#B8BCC8]">Administra cuentas, asigna roles y revisa el log de auditoría.</p></div>
+            <a th:href="@{/usuarios/gestion}" class="btn btn-primary mt-auto">Abrir seguridad ↗</a>
         </section>
     </div>
     <section class="rounded-xl border border-[#2A2D36] bg-[#11131C] p-5 text-sm text-[#B8BCC8]">

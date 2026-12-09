@@ -145,30 +145,74 @@
             </span>
         </a>
 
-        <!-- Menú limitado al alcance aprobado: reservas, control de acceso y seguridad -->
+        <!-- Menú por módulos del modelo de CUS; cada opción lleva el nombre exacto de su CUS -->
         <nav id="menu" aria-label="Menú del sistema" class="flex flex-col gap-1 text-sm">
             <span class="text-xs text-[#B8BCC8] font-medium px-2 pb-1">Gestión del local</span>
             <details class="menu-modulo" th:if="${@sesionInterceptor.puedeVer(session.usuario, '/reservas/abono')}">
-                <summary th:replace="~{fragments/campos :: modulo('event_seat', 'Reservas')}"></summary>
+                <summary th:replace="~{fragments/campos :: modulo('event_seat', 'Reservas de Boxes y Mesas')}"></summary>
                 <ul class="lista-opciones">
-                    <li><a th:href="@{/reservas/disponibilidad}">Disponibilidad de boxes y mesas</a></li>
+                    <li><a th:href="@{/reservas/disponibilidad}">Consultar disponibilidad de boxes y mesas</a></li>
                     <li><a th:href="@{/reservas/abono}">Registrar abono</a></li>
                     <li><a th:href="@{/reservas/registrar}">Registrar reserva</a></li>
                     <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/reservas/estado-mesa')}"><a th:href="@{/reservas/estado-mesa}">Actualizar estado de mesa</a></li>
                 </ul>
             </details>
             <details class="menu-modulo" th:if="${@sesionInterceptor.puedeVer(session.usuario, '/acceso/ingreso')}">
-                <summary th:replace="~{fragments/campos :: modulo('qr_code_scanner', 'Control de acceso y aforo')}"></summary>
+                <summary th:replace="~{fragments/campos :: modulo('qr_code_scanner', 'Control de Acceso y Aforo')}"></summary>
                 <ul class="lista-opciones">
-                    <li><a th:href="@{/acceso/boleto}">Consultar boleto</a></li>
+                    <li><a th:href="@{/acceso/boleto}">Consultar boleto de acceso</a></li>
                     <li><a th:href="@{/acceso/invitados}">Consultar lista de invitados</a></li>
                     <li><a th:href="@{/acceso/ingreso}">Registrar ingreso de aforo</a></li>
+                </ul>
+            </details>
+            <details class="menu-modulo" th:if="${@sesionInterceptor.puedeVer(session.usuario, '/eventos/registrar')}">
+                <summary th:replace="~{fragments/campos :: modulo('celebration', 'Eventos Temáticos')}"></summary>
+                <ul class="lista-opciones">
+                    <li><a th:href="@{/eventos/registrar}">Registrar evento temático</a></li>
+                    <li><a th:href="@{/eventos/lista}">Actualizar estado de evento</a></li>
+                    <li><a th:href="@{/eventos/presupuesto}">Registrar presupuesto</a></li>
+                    <li><a th:href="@{/eventos/asignacion}">Registrar asignación de promotores</a></li>
+                    <li><a th:href="@{/eventos/promotores}">Consultar lista de promotores</a></li>
+                    <li><a th:href="@{/eventos/envio}">Registrar envío de información del evento</a></li>
+                </ul>
+            </details>
+            <details class="menu-modulo" th:if="${@sesionInterceptor.puedeVer(session.usuario, '/campanas/formulario') or @sesionInterceptor.puedeVer(session.usuario, '/campanas/padron') or @sesionInterceptor.puedeVer(session.usuario, '/campanas/pago-comision')}">
+                <summary th:replace="~{fragments/campos :: modulo('campaign', 'Campañas Promocionales y Comisiones')}"></summary>
+                <ul class="lista-opciones">
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/campanas/formulario')}"><a th:href="@{/campanas/formulario}">Registrar campaña promocional</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/campanas/registro-acceso')}"><a th:href="@{/campanas/registro-acceso}">Consultar registro de acceso</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/campanas/comisiones')}"><a th:href="@{/campanas/comisiones}">Registrar comisiones</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/campanas/liquidacion')}"><a th:href="@{/campanas/liquidacion}">Registrar liquidación</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/campanas/padron')}"><a th:href="@{/campanas/padron}">Registrar padrón de invitados</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/campanas/pago-comision')}"><a th:href="@{/campanas/pago-comision}">Registrar pago de comisión</a></li>
+                </ul>
+            </details>
+            <details class="menu-modulo" th:if="${@sesionInterceptor.puedeVer(session.usuario, '/abastecimiento/ordenes')}">
+                <summary th:replace="~{fragments/campos :: modulo('inventory_2', 'Abastecimiento de Insumos')}"></summary>
+                <ul class="lista-opciones">
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/abastecimiento/stock')}"><a th:href="@{/abastecimiento/stock}">Consultar stock</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/abastecimiento/orden')}"><a th:href="@{/abastecimiento/orden}">Registrar orden de compra</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/abastecimiento/orden/actualizar')}"><a th:href="@{/abastecimiento/orden/actualizar}">Actualizar orden de compra</a></li>
+                    <li><a th:href="@{/abastecimiento/ordenes}">Consultar orden de compra</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/abastecimiento/ingreso-producto')}"><a th:href="@{/abastecimiento/ingreso-producto}">Registrar ingreso de producto</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/abastecimiento/reclamo')}"><a th:href="@{/abastecimiento/reclamo}">Registrar reclamo</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/abastecimiento/movimiento')}"><a th:href="@{/abastecimiento/movimiento}">Registrar movimiento de almacén</a></li>
+                </ul>
+            </details>
+            <details class="menu-modulo" th:if="${@sesionInterceptor.puedeVer(session.usuario, '/comanda/formulario') or @sesionInterceptor.puedeVer(session.usuario, '/comanda/liquidar')}">
+                <summary th:replace="~{fragments/campos :: modulo('local_bar', 'Comanda')}"></summary>
+                <ul class="lista-opciones">
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/comanda/catalogo')}"><a th:href="@{/comanda/catalogo}">Consultar catálogo</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/comanda/formulario')}"><a th:href="@{/comanda/formulario}">Registrar comanda</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/comanda/liquidar')}"><a th:href="@{/comanda/liquidar}">Actualizar comanda</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/comanda/transaccion')}"><a th:href="@{/comanda/transaccion}">Registrar transacción</a></li>
+                    <li th:if="${@sesionInterceptor.puedeVer(session.usuario, '/comanda/comprobante')}"><a th:href="@{/comanda/comprobante}">Registrar comprobante de pago</a></li>
                 </ul>
             </details>
             <details class="menu-modulo" th:if="${@sesionInterceptor.puedeVer(session.usuario, '/usuarios/gestion')}">
                 <summary th:replace="~{fragments/campos :: modulo('shield_person', 'Seguridad')}"></summary>
                 <ul class="lista-opciones">
-                    <li><a th:href="@{/usuarios/gestion}">Gestionar usuarios y roles</a></li>
+                    <li><a th:href="@{/usuarios/gestion}">Gestionar usuario</a></li>
                     <li><a th:href="@{/auditoria/lista}">Consultar log de auditoría</a></li>
                 </ul>
             </details>

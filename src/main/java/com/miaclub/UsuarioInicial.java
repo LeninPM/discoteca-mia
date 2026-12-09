@@ -4,7 +4,9 @@ import com.miaclub.model.entity.Usuario;
 import com.miaclub.model.entity.EventoTematico;
 import com.miaclub.model.entity.MesaBox;
 import com.miaclub.model.entity.CampanaPromocional;
+import com.miaclub.model.mapper.PromotorMapper;
 import com.miaclub.model.repository.ICampanaPromocionalRepository;
+import com.miaclub.model.repository.IPromotorRepository;
 import com.miaclub.model.repository.IUsuarioRepository;
 import com.miaclub.model.repository.IEventoTematicoRepository;
 import com.miaclub.model.repository.IMesaBoxRepository;
@@ -42,7 +44,16 @@ public class UsuarioInicial implements CommandLineRunner {
         new Cuenta("Personal", "de Seguridad", "70000013", "seguridad@discotecamia.test.com",
                 "Seguridad"),
         new Cuenta("Cliente", "de Prueba", "70000014", "cliente@discotecamia.test.com",
-                Usuario.CLIENTE)
+                Usuario.CLIENTE),
+        new Cuenta("Administrador", "General", "70000015", "general@discotecamia.test.com",
+                "Administrador General"),
+        new Cuenta("Administrador", "de Eventos", "70000016", "eventos@discotecamia.test.com",
+                "Administrador de Eventos"),
+        new Cuenta("Encargado", "de Almacén", "70000017", "almacen@discotecamia.test.com",
+                "Encargado de Almacén"),
+        new Cuenta("Cajero", "de Barra", "70000018", "cajero@discotecamia.test.com", "Cajero"),
+        new Cuenta("Bartender", "de Barra", "70000019", "bartender@discotecamia.test.com", "Bartender"),
+        new Cuenta("Daniela", "Ríos", "70000020", "promotor@discotecamia.test.com", "Promotor")
     );
 
     private final IUsuarioRepository usuarios;
@@ -50,17 +61,22 @@ public class UsuarioInicial implements CommandLineRunner {
     private final IMesaBoxRepository mesas;
     private final ICampanaPromocionalRepository campanas;
     private final PasswordEncoder encoder;
+    private final IPromotorRepository promotores;
+    private final PromotorMapper promotorMapper;
     /** Clave de las cuentas de demostración (variable de entorno ADMIN_PASSWORD). */
     private final String contrasenaDemo;
 
     public UsuarioInicial(IUsuarioRepository usuarios, IEventoTematicoRepository eventos,
                           IMesaBoxRepository mesas, ICampanaPromocionalRepository campanas, PasswordEncoder encoder,
+                          IPromotorRepository promotores, PromotorMapper promotorMapper,
                           @Value("${ADMIN_PASSWORD:}") String contrasenaDemo) {
         this.usuarios = usuarios;
         this.eventos = eventos;
         this.mesas = mesas;
         this.campanas = campanas;
         this.encoder = encoder;
+        this.promotores = promotores;
+        this.promotorMapper = promotorMapper;
         this.contrasenaDemo = contrasenaDemo;
     }
 
@@ -89,6 +105,9 @@ public class UsuarioInicial implements CommandLineRunner {
             usuario.setEstado("Activo");
             usuario.setRol(cuenta.rol());
             usuarios.save(usuario);
+            if ("Promotor".equals(usuario.getRol()) && !promotores.existsByIdUsuario(usuario.getIdUsuario())) {
+                promotores.save(promotorMapper.desdeUsuario(usuario));   // igual que Gestionar Usuario al dar el rol
+            }
             creadas++;
         }
         return creadas;

@@ -28,7 +28,7 @@ import java.time.LocalDate;
 public class DatosDemo {
 
     @Bean
-    @Order(10)   // después de UsuarioInicial, que crea promotor@miaclub.test
+    @Order(10)   // después de UsuarioInicial, que crea promotor@discotecamia.test.com
     CommandLineRunner cargarDatosDemo(IEventoTematicoRepository eventos, IMesaBoxRepository mesas,
                                       ICampanaPromocionalRepository campanas, IPromotorRepository promotores,
                                       IUsuarioRepository usuarios, IRegistroInvitadosRepository invitados,
@@ -52,11 +52,14 @@ public class DatosDemo {
             if (campanas.findFirstByIdEventoOrderByIdCampanaDesc(salsa).isEmpty()) {
                 campanas.save(campana(salsa, "Verano 2027", LocalDate.now(), LocalDate.now().plusMonths(2)));
             }
-            if (promotores.count() == 0) {
-                Promotor conCuenta = promotor("Promotor (inicial)", "@promotor.miaclub");
-                usuarios.findByCorreo("promotor@miaclub.test").ifPresent(u -> conCuenta.setIdUsuario(u.getIdUsuario()));
-                promotores.save(conCuenta);
-                Promotor daniela = promotores.save(promotor("Daniela Ríos", "@danirios"));
+            if (promotores.findAll().stream().noneMatch(p -> "Marco Salas".equals(p.getNombres()))) {
+                // Daniela Ríos es la promotora con cuenta (promotor@discotecamia.test.com, creada por UsuarioInicial)
+                Promotor daniela = usuarios.findByCorreo("promotor@discotecamia.test.com")
+                        .flatMap(u -> promotores.findByIdUsuario(u.getIdUsuario()))
+                        .orElseGet(() -> promotor("Daniela Ríos", "@danirios"));
+                daniela.setNombres("Daniela Ríos");
+                daniela.setRedSocial("@danirios");
+                daniela = promotores.save(daniela);
                 promotores.save(promotor("Marco Salas", "@marcosalas"));
                 // Daniela trajo 3 invitados a "Noche de Salsa" y 2 ya ingresaron (para probar comisiones)
                 for (int i = 1; i <= 3; i++) {

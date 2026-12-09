@@ -100,8 +100,8 @@ class ReservaClienteTest {
                     .andExpect(flash().attribute("error", "No tiene permiso para esta opción"));
         }
         mvc.perform(get("/panel").sessionAttr("usuario", ana))
-                .andExpect(content().string(containsString("Gestión de reservas")))
-                .andExpect(content().string(not(containsString("Estado de mesas"))));
+                .andExpect(content().string(containsString("Reservas de boxes y mesas")))
+                .andExpect(content().string(not(containsString("Actualizar estado de mesa"))));
     }
 
     @Test

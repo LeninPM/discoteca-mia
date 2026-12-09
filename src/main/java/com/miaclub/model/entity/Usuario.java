@@ -21,9 +21,10 @@ public class Usuario implements Serializable {
      */
     public static final String CLIENTE = "Usuario";
 
-    /** Roles habilitados en el alcance acordado del sistema. */
-    public static final List<String> ROLES = List.of(
-            "Administrador de Sistemas", "Encargado de Reservas", "Seguridad", CLIENTE);
+    /** Actores que heredan de Usuario en el modelo de CUS v6, más el cliente (cuadro combinado "Rol"). */
+    public static final List<String> ROLES = List.of("Administrador General", "Administrador de Eventos",
+            "Administrador de Sistemas", "Encargado de Almacén", "Encargado de Reservas", "Seguridad",
+            "Cajero", "Bartender", "Promotor", CLIENTE);
 
     /** [verificar los valores] Gestionar Usuario: activar o suspender cuentas. */
     public static final List<String> ESTADOS = List.of("Activo", "Suspendido");

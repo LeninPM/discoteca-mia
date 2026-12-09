@@ -27,24 +27,65 @@ public class SesionInterceptor implements HandlerInterceptor, WebMvcConfigurer {
     /** Rutas públicas de la landing y autenticación; no requieren sesión. */
     private static final Set<String> PUBLICAS = Set.of("/", "/login", "/personal", "/usuarios/registro");
 
-    /** Roles habilitados en el alcance actual. */
+    /** Pantalla -> roles (actores del modelo de CUS). Al hacer un CUS nuevo se agrega su línea aquí. */
     private static final Set<String> RESERVAS = Set.of("Encargado de Reservas");
+    /** Registrar Reserva (y los CUS que incluye) también los usa el cliente: actor Usuario en la ECUS v5. */
     private static final Set<String> RESERVAS_Y_CLIENTE = Set.of("Encargado de Reservas", Usuario.CLIENTE);
     private static final Set<String> SISTEMAS = Set.of("Administrador de Sistemas");
     private static final Set<String> SEGURIDAD = Set.of("Seguridad");
+    private static final Set<String> EVENTOS = Set.of("Administrador de Eventos");
+    private static final Set<String> ALMACEN = Set.of("Encargado de Almacén");
+    private static final Set<String> GENERAL = Set.of("Administrador General");
+    private static final Set<String> BARTENDER = Set.of("Bartender");
+    private static final Set<String> CAJERO = Set.of("Cajero");
 
-    /** Rutas habilitadas: reservas, acceso/aforo y administración de seguridad. */
     private static final Map<String, Set<String>> PERMISOS = Map.ofEntries(
+            // Seguridad
             Map.entry("/usuarios/gestion", SISTEMAS),
             Map.entry("/auditoria/lista", SISTEMAS),
+            // Reservas. [verificar] en el modelo de CUS, Registrar Abono solo tiene a la Entidad Financiera
             Map.entry("/reservas/abono", RESERVAS_Y_CLIENTE),
             Map.entry("/reservas/registrar", RESERVAS_Y_CLIENTE),
             Map.entry("/reservas/registrar/disponibilidad", RESERVAS_Y_CLIENTE),
             Map.entry("/reservas/disponibilidad", RESERVAS_Y_CLIENTE),
             Map.entry("/reservas/estado-mesa", RESERVAS),
+            // Control de Acceso y Aforo
             Map.entry("/acceso/boleto", SEGURIDAD),
             Map.entry("/acceso/invitados", SEGURIDAD),
-            Map.entry("/acceso/ingreso", SEGURIDAD)
+            Map.entry("/acceso/ingreso", SEGURIDAD),
+            // Eventos. [verificar] Actualizar Estado de Evento y Consultar Lista de Promotores no tienen actor en el modelo
+            Map.entry("/eventos/registrar", EVENTOS),
+            Map.entry("/eventos/lista", EVENTOS),
+            Map.entry("/eventos/presupuesto", EVENTOS),
+            Map.entry("/eventos/presupuesto/actualizar", EVENTOS),
+            Map.entry("/eventos/envio", EVENTOS),
+            Map.entry("/eventos/promotores", EVENTOS),
+            Map.entry("/eventos/asignacion", EVENTOS),
+            // Campañas. [verificar] Consultar Registro de Acceso y Registrar Comisiones no tienen actor en el modelo
+            Map.entry("/campanas/formulario", EVENTOS),
+            Map.entry("/campanas/formulario/actualizar", EVENTOS),
+            Map.entry("/campanas/padron", Set.of("Promotor")),
+            Map.entry("/campanas/registro-acceso", EVENTOS),
+            Map.entry("/campanas/comisiones", EVENTOS),
+            Map.entry("/campanas/liquidacion", EVENTOS),
+            Map.entry("/campanas/liquidacion/actualizar", EVENTOS),
+            Map.entry("/campanas/pago-comision", GENERAL),
+            // Abastecimiento. [verificar] Consultar Orden de Compra no tiene actor en el modelo
+            Map.entry("/abastecimiento/stock", ALMACEN),
+            Map.entry("/abastecimiento/orden", ALMACEN),
+            Map.entry("/abastecimiento/orden/actualizar", GENERAL),
+            Map.entry("/abastecimiento/ordenes", Set.of("Encargado de Almacén", "Administrador General")),
+            Map.entry("/abastecimiento/ingreso-producto", ALMACEN),
+            Map.entry("/abastecimiento/reclamo", ALMACEN),
+            Map.entry("/abastecimiento/movimiento", ALMACEN),
+            // Comanda
+            Map.entry("/comanda/catalogo", BARTENDER),
+            Map.entry("/comanda/formulario", BARTENDER),
+            Map.entry("/comanda/formulario/agregar", BARTENDER),
+            Map.entry("/comanda/formulario/vaciar", BARTENDER),
+            Map.entry("/comanda/liquidar", CAJERO),
+            Map.entry("/comanda/comprobante", CAJERO),
+            Map.entry("/comanda/transaccion", CAJERO)
     );
 
     /** Pantallas sin sesión: Iniciar Sesión y Registrar Usuario. */

@@ -56,15 +56,22 @@ public class UsuarioServiceImpl implements IUsuarioService {
         eventos.publishEvent(new OperacionRealizadaEvent("Registrar Usuario", usuario.getCorreo(), "Nuevo usuario con rol " + Usuario.CLIENTE));
     }
 
+    /** Cargo que va en el correo del personal (nombre_cargo@discotecamia.test.com). [verificar] */
+    private static final java.util.Map<String, String> CARGO_CORREO = java.util.Map.of(
+            "Administrador General", "general", "Administrador de Eventos", "eventos",
+            "Administrador de Sistemas", "sistemas", "Encargado de Almacén", "almacen",
+            "Encargado de Reservas", "reservas", "Seguridad", "seguridad",
+            "Cajero", "cajero", "Bartender", "bartender", "Promotor", "promotor");
+
     private boolean esRolPersonal(String rol) {
-        return "Encargado de Reservas".equals(rol) || "Seguridad".equals(rol);
+        return CARGO_CORREO.containsKey(rol);
     }
 
     private String generarCorreoPersonal(String nombres, String rol, Long idActual) {
         String nombre = java.text.Normalizer.normalize(nombres.trim().toLowerCase(java.util.Locale.ROOT),
                 java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
                 .split("\\s+")[0].replaceAll("[^a-z0-9._-]", "");
-        String cargo = "Encargado de Reservas".equals(rol) ? "reservas" : "seguridad";
+        String cargo = CARGO_CORREO.get(rol);
         String base = (nombre.isBlank() ? "trabajador" : nombre) + "_" + cargo;
         String correo = base + "@discotecamia.test.com";
         int consecutivo = 2;
