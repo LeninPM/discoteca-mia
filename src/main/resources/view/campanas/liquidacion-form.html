@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: pagina(~{::title}, ~{::main})}">
-<head><title>Liquidaciones</title></head>
+<head><title th:text="${cambio != null} ? 'Actualizar liquidación' : 'Registrar liquidación'">Registrar liquidación</title></head>
 <body>
 <main class="space-y-6">
     <!-- Registrar Liquidación -->
