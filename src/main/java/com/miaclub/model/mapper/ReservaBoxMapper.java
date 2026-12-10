@@ -19,7 +19,7 @@ public class ReservaBoxMapper {
         reserva.setCelularCliente(dto.getCelularCliente().trim());
         reserva.setNumeroPersonas(dto.getNumeroPersonas());
         reserva.setFechaReserva(LocalDateTime.now(ZoneId.of("America/Lima")));
-        reserva.setEstado("Confirmada");   // [verificar] estado inicial
+        reserva.setEstado("Confirmada");   // estado inicial
         return reserva;
     }
 }

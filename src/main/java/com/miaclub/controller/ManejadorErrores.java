@@ -15,7 +15,7 @@ import org.springframework.web.servlet.support.RequestContextUtils;
 @ControllerAdvice
 public class ManejadorErrores {
 
-    /** [verificar] Mensaje que no está en los DAS. */
+    /** Mensaje que no está en los DAS. */
     static final String CAMBIO_SIMULTANEO = "Otro usuario modificó estos datos al mismo tiempo. Revise e intente de nuevo";
 
     @ExceptionHandler(ReglaNegocioException.class)

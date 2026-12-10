@@ -32,7 +32,7 @@ public class ComandaPedido {
     @Version
     private long version;
 
-    /** [verificar] La tabla de detalle no está en el modelo; guarda los productos del pedido. */
+    /** La tabla de detalle no está en el modelo; guarda los productos del pedido. */
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "tblDetalleComanda", joinColumns = @JoinColumn(name = "idComanda"))
     private List<LineaComanda> detalle = new ArrayList<>();

@@ -22,7 +22,7 @@ public class RegistrarPadronDeInvitadosDTO {
     @NotBlank(message = "Complete todos los campos")
     private String dni;
 
-    /** [verificar] No está en el DAS; sin ella no se puede saber si es mayor de edad. */
+    /** No está en el DAS; sin ella no se puede saber si es mayor de edad. */
     @NotNull(message = "Complete todos los campos")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate fechaNacimiento;

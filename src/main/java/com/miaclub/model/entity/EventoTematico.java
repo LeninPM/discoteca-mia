@@ -18,7 +18,7 @@ import java.time.LocalDate;
 @Setter
 public class EventoTematico {
 
-    /** [verificar] Estados del cuadro combinado "Nuevo estado". Al registrarse queda "Programado". */
+    /** Estados del cuadro combinado "Nuevo estado". Al registrarse queda "Programado". */
     public static final java.util.List<String> ESTADOS = java.util.List.of("Programado", "Publicado", "Finalizado", "Cancelado");
 
     @Id

@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 @Setter
 public class RegistrarTransaccionDTO {
 
-    /** [verificar] El DAS no tiene la decisión de campos vacíos; se usa el mensaje de los demás CUS. */
+    /** El DAS no tiene la decisión de campos vacíos; se usa el mensaje de los demás CUS. */
     @NotNull(message = "Complete todos los campos")
     private Long idComanda;
 

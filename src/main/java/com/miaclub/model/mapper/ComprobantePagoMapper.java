@@ -18,7 +18,7 @@ public class ComprobantePagoMapper {
         comprobante.setFecha(LocalDateTime.now());
     }
 
-    /** [verificar] Serie y número: B001 para boletas, F001 para facturas; el número es el id del comprobante. */
+    /** Serie y número: B001 para boletas, F001 para facturas; el número es el id del comprobante. */
     public void asignarSerie(ComprobantePago comprobante) {
         String serie = "Factura".equals(comprobante.getTipo()) ? "F001" : "B001";
         comprobante.setSerieNumero(String.format("%s-%08d", serie, comprobante.getIdComprobante()));

@@ -94,7 +94,7 @@ public class ControlAccesoServiceImpl implements IControlAccesoService {
         // Evento cargado con bloqueo optimista: dos ingresos simultáneos al mismo evento no pueden superar el aforo
         EventoTematico evento = boleto == null ? null : eventoRepository.buscarParaIngreso(boleto.getIdEvento()).orElse(null);
         // ¿El boleto está vigente? Además, su evento no puede haber pasado ni estar cancelado.
-        // [verificar] El grupo puede exigir que el evento sea hoy: cambiar "isBefore(hoy)" por "!isEqual(hoy)".
+        // El grupo puede exigir que el evento sea hoy: cambiar "isBefore(hoy)" por "!isEqual(hoy)".
         if (boleto == null || !BoletoAcceso.VIGENTE.equals(boleto.getEstado()) || evento == null
                 || evento.getFecha().isBefore(hoy) || "Cancelado".equals(evento.getEstado())) {
             throw new ReglaNegocioException("Boleto inválido o ya utilizado");
@@ -104,7 +104,7 @@ public class ControlAccesoServiceImpl implements IControlAccesoService {
             throw new ReglaNegocioException("Ingreso denegado: menor de edad");        // ¿El cliente es mayor de edad? -> no
         }
         long aforoActual = accesoRepository.countByIdEvento(boleto.getIdEvento());
-        if (aforoActual >= aforoMaximo) {   // [verificar] aforo máximo: miaclub.aforo.maximo
+        if (aforoActual >= aforoMaximo) {   // aforo máximo: miaclub.aforo.maximo
             throw new ReglaNegocioException("Se alcanzó el aforo máximo");             // ¿Hay aforo disponible? -> no
         }
         // Si el cliente está en el padrón de un promotor para ese evento, el ingreso cuenta para su comisión

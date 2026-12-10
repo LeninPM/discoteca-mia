@@ -23,7 +23,7 @@ public class OrdenCompraMapper {
         BigDecimal total = BigDecimal.ZERO;
         for (CantidadProductoDTO linea : pedidas) {
             orden.getDetalle().add(new LineaOrdenCompra(linea.getIdProducto(), linea.getCantidad()));
-            // [verificar] el modelo no tiene precio de compra: se usa el precio del producto
+            // el modelo no tiene precio de compra: se usa el precio del producto
             total = total.add(productos.get(linea.getIdProducto()).getPrecio().multiply(BigDecimal.valueOf(linea.getCantidad())));
         }
         orden.setTotal(total);

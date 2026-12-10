@@ -62,7 +62,7 @@ public class AbonoServiceImpl implements IAbonoService {
         }
         ResultadoPago resultado = metodo.procesar(dto.getMonto());
         if (!resultado.autorizado()) {
-            // [verificar] el DAS solo tiene "banco sin respuesta"; un rechazo también cae aquí
+            // el DAS solo tiene "banco sin respuesta"; un rechazo también cae aquí
             throw new ReglaNegocioException("No hay respuesta de la entidad financiera");   // banco sin respuesta
         }
         ComprobanteAdelanto nuevo = mapper.aEntidad(dto, resultado);

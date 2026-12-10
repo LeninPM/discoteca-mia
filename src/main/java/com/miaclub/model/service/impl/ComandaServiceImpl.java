@@ -98,7 +98,7 @@ public class ComandaServiceImpl implements IComandaService {
             throw new ReglaNegocioException("Stock insuficiente");   // ¿Hay stock suficiente? -> no
         }
         ComandaPedido comanda = comandaRepository.save(mapper.aEntidad(idMesaBox, pedido, productos));   // Calcular total y registrar
-        // [verificar] El DAS no lo dice, pero sin descontar el stock la pregunta "¿Hay stock suficiente?" no sirve
+        // El DAS no lo dice, pero sin descontar el stock la pregunta "¿Hay stock suficiente?" no sirve
         pedido.forEach(l -> {
             ListadoProducto p = productos.get(l.getIdProducto());
             p.setStockActual(p.getStockActual() - l.getCantidad());
@@ -137,7 +137,7 @@ public class ComandaServiceImpl implements IComandaService {
         }
         transaccionRepository.save(transaccionMapper.aEntidad(comanda.getIdComanda(), dto.getMetodoPago(),
                 comanda.getTotal(), resultado));
-        // Registrar comprobante de pago: [verificar] boleta sin documento; se puede volver a emitir en Registrar Comprobante
+        // Registrar comprobante de pago: boleta sin documento; se puede volver a emitir en Registrar Comprobante
         ComprobantePago comprobante = comprobanteRepository.findByIdComanda(comanda.getIdComanda()).orElseGet(ComprobantePago::new);
         comprobanteMapper.llenar(comprobante, comanda, "Boleta", null);
         comprobante = comprobanteRepository.save(comprobante);

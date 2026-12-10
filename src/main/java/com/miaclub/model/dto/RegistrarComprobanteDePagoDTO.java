@@ -11,7 +11,7 @@ import lombok.Setter;
 @Setter
 public class RegistrarComprobanteDePagoDTO {
 
-    /** [verificar] No está en el DAS, pero se necesita para "¿Comanda con pago registrado?". */
+    /** No está en el DAS, pero se necesita para "¿Comanda con pago registrado?". */
     private Long idComanda;
 
     /** Boleta o Factura. */

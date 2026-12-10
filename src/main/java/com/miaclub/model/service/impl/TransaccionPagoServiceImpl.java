@@ -62,7 +62,7 @@ public class TransaccionPagoServiceImpl implements ITransaccionPagoService {
             throw new ReglaNegocioException("Complete todos los campos");
         }
         if (!ComandaPedido.PENDIENTE.equals(comanda.getEstado())) {
-            // [verificar] No está en este DAS; mensaje tomado de Actualizar Comanda (por ejemplo, tras un doble clic)
+            // No está en este DAS; mensaje tomado de Actualizar Comanda (por ejemplo, tras un doble clic)
             throw new ReglaNegocioException("La comanda ya fue liquidada");
         }
         if (dto.getMonto().compareTo(comanda.getTotal()) < 0) {
@@ -77,7 +77,7 @@ public class TransaccionPagoServiceImpl implements ITransaccionPagoService {
         // Se registra lo que se cobró (el total que autorizó la entidad), no lo entregado; la diferencia es el vuelto
         TransaccionPago transaccion = transaccionRepository.save(
                 mapper.aEntidad(comanda.getIdComanda(), dto.getMetodoPago(), comanda.getTotal(), resultado));   // Registrar transacción
-        comanda.setEstado(ComandaPedido.LIQUIDADA);   // [verificar] no está en el DAS: evita cobrar dos veces la comanda
+        comanda.setEstado(ComandaPedido.LIQUIDADA);   // no está en el DAS: evita cobrar dos veces la comanda
         eventos.publishEvent(new OperacionRealizadaEvent("Registrar Transacción", usuario,
                 comanda.getDescripcion() + " - " + resultado.detalle()));
         return transaccion;

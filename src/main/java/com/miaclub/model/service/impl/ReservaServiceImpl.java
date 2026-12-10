@@ -67,7 +67,7 @@ public class ReservaServiceImpl implements IReservaService {
         if (dto.getNumeroPersonas() > mesa.getCapacidad()) {
             throw new ReglaNegocioException("La capacidad del box o mesa fue superada");
         }
-        // [verificar] no está en el DAS v6 (sí en la ECUS v5): evita reservar dos veces el mismo box o mesa para un evento
+        // no está en el DAS v6 (sí en la ECUS v5): evita reservar dos veces el mismo box o mesa para un evento
         if (reservaRepository.existsByIdEventoAndIdMesaBoxAndEstadoNot(evento.getIdEvento(), mesa.getIdMesaBox(), "Anulada")) {
             throw new ReglaNegocioException("Box o mesa no disponible");
         }

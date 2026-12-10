@@ -21,8 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AutenticacionServiceImpl implements IAutenticacionService {
 
-    private static final int MINUTOS_CODIGO = 15;       // [verificar] vigencia del código
-    private static final int MAX_INTENTOS_CODIGO = 5;   // [verificar] intentos fallidos antes de anular el código
+    private static final int MINUTOS_CODIGO = 15;       // vigencia del código
+    private static final int MAX_INTENTOS_CODIGO = 5;   // intentos fallidos antes de anular el código
     private final SecureRandom aleatorio = new SecureRandom();
 
 
@@ -47,7 +47,7 @@ public class AutenticacionServiceImpl implements IAutenticacionService {
         if (usuario == null || !encoder.matches(dto.getContrasena(), usuario.getContrasena())) {
             throw new ReglaNegocioException("Credenciales incorrectas");   // ¿Correo y contraseña coinciden? -> no
         }
-        // [verificar] No está en el DAS v6: agregar la decisión "¿El usuario está activo?" y su mensaje.
+        // No está en el DAS v6: agregar la decisión "¿El usuario está activo?" y su mensaje.
         // Va después de la contraseña para no revelar qué cuentas existen o están suspendidas.
         if (!"Activo".equals(usuario.getEstado())) {
             throw new ReglaNegocioException("El usuario está suspendido");
@@ -83,7 +83,7 @@ public class AutenticacionServiceImpl implements IAutenticacionService {
         usuario.setCodigoRecuperacion(encoder.encode(codigo));
         usuario.setCodigoVence(LocalDateTime.now().plusMinutes(MINUTOS_CODIGO));
         usuario.setIntentosCodigo(0);
-        // Enviar código de verificación al correo. [verificar] Envío SIMULADO: la pantalla muestra el código,
+        // Enviar código de verificación al correo. Envío SIMULADO: la pantalla muestra el código,
         // como si fuera el correo. Para enviarlo de verdad hace falta spring-boot-starter-mail y una cuenta de correo.
         eventos.publishEvent(new OperacionRealizadaEvent("Recuperar Contraseña", usuario.getCorreo(),
                 "Envío de código de verificación"));

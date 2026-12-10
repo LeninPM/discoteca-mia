@@ -35,7 +35,7 @@ public class OrdenCompra {
     @Version
     private long version;
 
-    /** [verificar] La tabla de detalle no está en el modelo; se necesita para comparar lo pedido con lo recibido. */
+    /** La tabla de detalle no está en el modelo; se necesita para comparar lo pedido con lo recibido. */
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "tblDetalleOrdenCompra", joinColumns = @JoinColumn(name = "idOrden"))
     private List<LineaOrdenCompra> detalle = new ArrayList<>();

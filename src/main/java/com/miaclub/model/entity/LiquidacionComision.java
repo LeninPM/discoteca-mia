@@ -9,7 +9,7 @@ import java.time.LocalDate;
 
 /**
  * Comisión de un promotor en un evento (clase LiquidacionComision del diagrama de clases).
- * [verificar] Estados: "Por liquidar" (Registrar Comisiones) -> "Pendiente" (Registrar Liquidación) -> "Pagada" (Registrar Pago).
+ * Estados: "Por liquidar" (Registrar Comisiones) -> "Pendiente" (Registrar Liquidación) -> "Pagada" (Registrar Pago).
  */
 @Entity
 @Table(name = "tblLiquidacionComision")

@@ -25,7 +25,7 @@ public class PresupuestoEvento {
     @Column(length = 2000)
     private String detalle;
 
-    /** Pendiente o Aprobado. [verificar] Ningún CUS aprueba presupuestos todavía. */
+    /** Pendiente o Aprobado. Ningún CUS aprueba presupuestos todavía. */
     private String estado;
 
     /** Bloqueo optimista: si dos usuarios actualizan el presupuesto a la vez, el segundo no pisa al primero. */

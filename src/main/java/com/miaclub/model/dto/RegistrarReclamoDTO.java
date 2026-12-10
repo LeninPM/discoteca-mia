@@ -10,7 +10,7 @@ import lombok.Setter;
 @Setter
 public class RegistrarReclamoDTO {
 
-    /** [verificar] Ingreso elegido en la grilla "Ingresos": se toma la orden de compra. */
+    /** Ingreso elegido en la grilla "Ingresos": se toma la orden de compra. */
     @NotNull(message = "Complete todos los campos")
     private Long idOrden;
 

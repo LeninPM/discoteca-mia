@@ -24,7 +24,7 @@ public class RegistroInvitados {
     private Long idCampana;
     private String nombreCompleto;
     private String dni;
-    /** [verificar] No está en el DAS, pero se necesita para "¿El invitado es mayor de edad?". */
+    /** No está en el DAS, pero se necesita para "¿El invitado es mayor de edad?". */
     private LocalDate fechaNacimiento;
     private LocalDateTime fechaRegistro;
     /** Descuento de la campaña del evento, si tiene. */

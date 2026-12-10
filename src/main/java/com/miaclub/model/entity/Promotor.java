@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 /**
  * Promotor (clase Promotor del diagrama de clases; el actor Promotor hereda de Usuario).
- * [verificar] Ningún CUS da de alta promotores: se crea al asignar el rol "Promotor" en Gestionar Usuario.
+ * Ningún CUS da de alta promotores: se crea al asignar el rol "Promotor" en Gestionar Usuario.
  */
 @Entity
 @Table(name = "tblPromotor")

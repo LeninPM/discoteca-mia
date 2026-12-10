@@ -57,7 +57,7 @@ public class PadronServiceImpl implements IPadronService {
     @Transactional
     public void registrarInvitado(RegistrarPadronDeInvitadosDTO dto, Long idUsuario, String usuario) {
         Promotor promotor = promotorRepository.buscarParaPadron(idUsuario)   // con bloqueo optimista (cupo)
-                .orElseThrow(() -> new ReglaNegocioException("Su usuario no está registrado como promotor"));   // [verificar]
+                .orElseThrow(() -> new ReglaNegocioException("Su usuario no está registrado como promotor"));
         if (!dto.getDni().trim().matches("\\d{8}")) {
             throw new ReglaNegocioException("El DNI debe tener 8 dígitos");
         }
@@ -67,7 +67,7 @@ public class PadronServiceImpl implements IPadronService {
         if (invitadoRepository.existsByIdEventoAndDni(dto.getIdEvento(), dto.getDni().trim())) {
             throw new ReglaNegocioException("El invitado ya está en el padrón");
         }
-        // [verificar] Cupo por promotor y evento: el modelo no dice cuánto es (miaclub.padron.cupo-por-promotor)
+        // Cupo por promotor y evento: el modelo no dice cuánto es (miaclub.padron.cupo-por-promotor)
         if (invitadoRepository.countByIdEventoAndIdPromotor(dto.getIdEvento(), promotor.getIdPromotor()) >= cupo) {
             throw new ReglaNegocioException("Superó el cupo de invitados");
         }

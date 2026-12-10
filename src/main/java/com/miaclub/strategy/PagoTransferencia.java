@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
 
-/** Transferencia bancaria, Yape o Plin. [verificar] Entidad financiera SIMULADA: siempre autoriza. */
+/** Transferencia bancaria, Yape o Plin. Entidad financiera SIMULADA: siempre autoriza. */
 @Component
 public class PagoTransferencia implements MetodoPagoStrategy {
 

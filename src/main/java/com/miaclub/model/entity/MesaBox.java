@@ -15,7 +15,7 @@ import java.util.Set;
 @Setter
 public class MesaBox {
 
-    /** [verificar] Estados y cambios permitidos (decisión "¿Transición de estado permitida?"). */
+    /** Estados y cambios permitidos (decisión "¿Transición de estado permitida?"). */
     public static final List<String> ESTADOS = List.of("Disponible", "Reservada", "Ocupada", "Mantenimiento");
     public static final Map<String, Set<String>> TRANSICIONES = Map.of(
             "Disponible", Set.of("Reservada", "Ocupada", "Mantenimiento"),

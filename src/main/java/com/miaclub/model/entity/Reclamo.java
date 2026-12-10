@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @Setter
 public class Reclamo {
 
-    /** [verificar] Opciones del cuadro combinado "Tipo de reclamo". */
+    /** Opciones del cuadro combinado "Tipo de reclamo". */
     public static final java.util.List<String> TIPOS =
             java.util.List.of("Cantidad incompleta", "Producto dañado", "Producto equivocado", "Otro");
 

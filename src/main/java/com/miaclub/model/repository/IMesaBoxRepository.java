@@ -20,7 +20,7 @@ public interface IMesaBoxRepository extends JpaRepository<MesaBox, Long> {
     @Query("select m from MesaBox m where m.idMesaBox = :idMesaBox")
     java.util.Optional<MesaBox> buscarParaReservar(@Param("idMesaBox") Long idMesaBox);
 
-    /** [verificar] Libre para un evento = no tiene reserva vigente en ese evento y no está en mantenimiento. */
+    /** Libre para un evento = no tiene reserva vigente en ese evento y no está en mantenimiento. */
     @Query("""
             select m from MesaBox m
             where m.estado <> 'Mantenimiento'

@@ -43,7 +43,7 @@ public class SesionInterceptor implements HandlerInterceptor, WebMvcConfigurer {
             // Seguridad
             Map.entry("/usuarios/gestion", SISTEMAS),
             Map.entry("/auditoria/lista", SISTEMAS),
-            // Reservas. [verificar] en el modelo de CUS, Registrar Abono solo tiene a la Entidad Financiera
+            // Reservas. en el modelo de CUS, Registrar Abono solo tiene a la Entidad Financiera
             Map.entry("/reservas/abono", RESERVAS_Y_CLIENTE),
             Map.entry("/reservas/registrar", RESERVAS_Y_CLIENTE),
             Map.entry("/reservas/registrar/disponibilidad", RESERVAS_Y_CLIENTE),
@@ -53,7 +53,7 @@ public class SesionInterceptor implements HandlerInterceptor, WebMvcConfigurer {
             Map.entry("/acceso/boleto", SEGURIDAD),
             Map.entry("/acceso/invitados", SEGURIDAD),
             Map.entry("/acceso/ingreso", SEGURIDAD),
-            // Eventos. [verificar] Actualizar Estado de Evento y Consultar Lista de Promotores no tienen actor en el modelo
+            // Eventos. Actualizar Estado de Evento y Consultar Lista de Promotores no tienen actor en el modelo
             Map.entry("/eventos/registrar", EVENTOS),
             Map.entry("/eventos/lista", EVENTOS),
             Map.entry("/eventos/presupuesto", EVENTOS),
@@ -61,7 +61,7 @@ public class SesionInterceptor implements HandlerInterceptor, WebMvcConfigurer {
             Map.entry("/eventos/envio", EVENTOS),
             Map.entry("/eventos/promotores", EVENTOS),
             Map.entry("/eventos/asignacion", EVENTOS),
-            // Campañas. [verificar] Consultar Registro de Acceso y Registrar Comisiones no tienen actor en el modelo
+            // Campañas. Consultar Registro de Acceso y Registrar Comisiones no tienen actor en el modelo
             Map.entry("/campanas/formulario", EVENTOS),
             Map.entry("/campanas/formulario/actualizar", EVENTOS),
             Map.entry("/campanas/padron", Set.of("Promotor")),
@@ -70,7 +70,7 @@ public class SesionInterceptor implements HandlerInterceptor, WebMvcConfigurer {
             Map.entry("/campanas/liquidacion", EVENTOS),
             Map.entry("/campanas/liquidacion/actualizar", EVENTOS),
             Map.entry("/campanas/pago-comision", GENERAL),
-            // Abastecimiento. [verificar] Consultar Orden de Compra no tiene actor en el modelo
+            // Abastecimiento. Consultar Orden de Compra no tiene actor en el modelo
             Map.entry("/abastecimiento/stock", ALMACEN),
             Map.entry("/abastecimiento/orden", ALMACEN),
             Map.entry("/abastecimiento/orden/actualizar", GENERAL),
@@ -110,7 +110,7 @@ public class SesionInterceptor implements HandlerInterceptor, WebMvcConfigurer {
         }
         // Ruta que Spring encontró para esta petición (p. ej. "/reservas/abono"); si no hay, no se permite
         if (ruta == null || !puedeVer(usuario, ruta)) {
-            RequestContextUtils.getOutputFlashMap(request).put("error", "No tiene permiso para esta opción"); // [verificar] mensaje
+            RequestContextUtils.getOutputFlashMap(request).put("error", "No tiene permiso para esta opción");
             RequestContextUtils.saveOutputFlashMap("/panel", request, response);
             response.sendRedirect(request.getContextPath() + "/panel");
             return false;

@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
 
-/** [verificar] Entidad financiera SIMULADA: siempre autoriza y devuelve un código de autorización de 6 dígitos. */
+/** Entidad financiera SIMULADA: siempre autoriza y devuelve un código de autorización de 6 dígitos. */
 @Component
 public class PagoTarjeta implements MetodoPagoStrategy {
 

@@ -56,7 +56,7 @@ public class UsuarioServiceImpl implements IUsuarioService {
         eventos.publishEvent(new OperacionRealizadaEvent("Registrar Usuario", usuario.getCorreo(), "Nuevo usuario con rol " + Usuario.CLIENTE));
     }
 
-    /** Cargo que va en el correo del personal (nombre_cargo@discotecamia.test.com). [verificar] */
+    /** Cargo que va en el correo del personal (nombre_cargo@discotecamia.test.com). */
     private static final java.util.Map<String, String> CARGO_CORREO = java.util.Map.of(
             "Administrador General", "general", "Administrador de Eventos", "eventos",
             "Administrador de Sistemas", "sistemas", "Encargado de Almacén", "almacen",
@@ -90,7 +90,7 @@ public class UsuarioServiceImpl implements IUsuarioService {
     @Override
     public GestionarUsuarioDTO buscarParaGestion(Long idUsuario) {
         return usuarioRepository.findById(idUsuario).map(mapper::aGestion)
-                .orElseThrow(() -> new ReglaNegocioException("Seleccione un usuario de la grilla"));   // [verificar] mensaje
+                .orElseThrow(() -> new ReglaNegocioException("Seleccione un usuario de la grilla"));
     }
 
     @Override
@@ -102,14 +102,14 @@ public class UsuarioServiceImpl implements IUsuarioService {
         if (!datosValidos) {
             throw new ReglaNegocioException("Los datos no son válidos");   // ¿Formato de DNI y correo válido? -> no
         }
-        // [verificar] no está en el DAS v6; sin esto la base rechaza un DNI o correo repetido. Mensaje tomado de Registrar Usuario
+        // no está en el DAS v6; sin esto la base rechaza un DNI o correo repetido. Mensaje tomado de Registrar Usuario
         if (usuarioRepository.existsByDniAndIdUsuarioNot(dto.getDni().trim(), dto.getIdUsuario())
                 || usuarioRepository.existsByCorreoAndIdUsuarioNot(dto.getCorreo().trim(), dto.getIdUsuario())) {
             throw new ReglaNegocioException("El usuario ya se encuentra registrado");
         }
         Usuario usuario = usuarioRepository.findById(dto.getIdUsuario())
                 .orElseThrow(() -> new ReglaNegocioException("Seleccione un usuario de la grilla"));
-        // [verificar] No está en el DAS v6: el administrador no puede quitarse el rol ni suspenderse,
+        // No está en el DAS v6: el administrador no puede quitarse el rol ni suspenderse,
         // porque se quedaría fuera y nadie más podría gestionar usuarios
         boolean esElMismo = usuario.getCorreo().equals(administrador);
         if (esElMismo && (!dto.getRol().equals(usuario.getRol()) || !"Activo".equals(dto.getEstado()))) {
@@ -122,7 +122,7 @@ public class UsuarioServiceImpl implements IUsuarioService {
         if (esRolPersonal(usuario.getRol()) && !usuario.getRol().equals(rolAnterior)) {
             usuario.setCorreo(generarCorreoPersonal(usuario.getNombres(), usuario.getRol(), usuario.getIdUsuario()));
         }
-        // [verificar] Ningún CUS da de alta promotores: se crea su registro la primera vez que recibe el rol
+        // Ningún CUS da de alta promotores: se crea su registro la primera vez que recibe el rol
         if ("Promotor".equals(usuario.getRol()) && !promotorRepository.existsByIdUsuario(usuario.getIdUsuario())) {
             promotorRepository.save(promotorMapper.desdeUsuario(usuario));
         }

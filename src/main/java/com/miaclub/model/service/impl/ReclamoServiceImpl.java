@@ -39,7 +39,7 @@ public class ReclamoServiceImpl implements IReclamoService {
 
     @Override
     public List<OrdenCompra> listarIngresos() {
-        // [verificar] Si la recepción no cuadra, el DAS de Ingreso no registra nada: por eso se listan también las autorizadas
+        // Si la recepción no cuadra, el DAS de Ingreso no registra nada: por eso se listan también las autorizadas
         return ordenRepository.findByEstadoInOrderByIdOrdenDesc(List.of(OrdenCompra.AUTORIZADA, OrdenCompra.RECIBIDA));
     }
 

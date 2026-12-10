@@ -9,7 +9,7 @@ import java.time.LocalDate;
 
 /**
  * Boleto de acceso a un evento (clase BoletoAcceso del diagrama de clases).
- * [verificar] Ningún CUS crea boletos (no hay "vender entrada"): con test-run se cargan de ejemplo.
+ * Ningún CUS crea boletos (no hay "vender entrada"): con test-run se cargan de ejemplo.
  */
 @Entity
 @Table(name = "tblBoletoAcceso")
@@ -34,7 +34,7 @@ public class BoletoAcceso {
     private BigDecimal precio;
     private String estado;
 
-    /** [verificar] Datos del cliente en el boleto; la fecha de nacimiento sirve para "¿El cliente es mayor de edad?". */
+    /** Datos del cliente en el boleto; la fecha de nacimiento sirve para "¿El cliente es mayor de edad?". */
     private String dniCliente;
     private String nombreCliente;
     private LocalDate fechaNacimientoCliente;

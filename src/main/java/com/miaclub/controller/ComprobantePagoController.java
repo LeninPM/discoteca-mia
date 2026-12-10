@@ -38,7 +38,7 @@ public class ComprobantePagoController {
                             @RequestParam(required = false) String volver,
                             @SessionAttribute("usuario") Usuario usuario, RedirectAttributes redirect) {
         ComprobantePago comprobante = comprobanteService.registrarComprobante(dto, usuario.getCorreo());
-        redirect.addFlashAttribute("ok", "Comprobante registrado correctamente");   // [verificar] el DAS no tiene mensaje final
+        redirect.addFlashAttribute("ok", "Comprobante registrado correctamente");   // el DAS no tiene mensaje final
         redirect.addFlashAttribute("comprobante", comprobante);                     // se muestra con el botón "Imprimir"
         return "liquidar".equals(volver) ? "redirect:/comanda/comprobante?volver=liquidar" : "redirect:/comanda/comprobante";
     }

@@ -24,7 +24,7 @@ import java.util.Map;
 public class EnvioInformacionServiceImpl implements IEnvioInformacionService {
 
     private static final Logger log = LoggerFactory.getLogger(EnvioInformacionServiceImpl.class);
-    private static final List<String> MEDIOS_ENVIO = List.of("Correo electrónico", "WhatsApp");   // [verificar]
+    private static final List<String> MEDIOS_ENVIO = List.of("Correo electrónico", "WhatsApp");
 
     private final IEventoTematicoRepository eventoRepository;
     private final IListadoPromotoresRepository asignacionRepository;
@@ -77,7 +77,7 @@ public class EnvioInformacionServiceImpl implements IEnvioInformacionService {
         if (destinatarios.isEmpty()) {
             throw new ReglaNegocioException("El evento no tiene promotores asignados");
         }
-        // Registrar envío y notificar a los promotores. [verificar] Notificación SIMULADA en consola;
+        // Registrar envío y notificar a los promotores. Notificación SIMULADA en consola;
         // el envío queda registrado en el log de auditoría (el modelo no tiene una tabla de envíos).
         log.info("[envío simulado por {}] Evento '{}' a {} promotor(es): {}", dto.getMedioEnvio(), evento.getNombre(),
                 destinatarios.size(), dto.getMensaje());

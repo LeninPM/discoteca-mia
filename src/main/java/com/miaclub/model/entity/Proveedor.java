@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Proveedor (clase Proveedor del diagrama de clases). [verificar] Ningún CUS registra proveedores. */
+/** Proveedor (clase Proveedor del diagrama de clases). Ningún CUS registra proveedores. */
 @Entity
 @Table(name = "tblProveedor")
 @Getter

@@ -24,12 +24,12 @@ public class CampanaPromocional {
     private LocalDate fechaFin;
     /** Porcentaje de descuento para los invitados del padrón. */
     private BigDecimal descuento;
-    /** [verificar] Monto que gana el promotor por cada invitado que ingresa. */
+    /** Monto que gana el promotor por cada invitado que ingresa. */
     private BigDecimal comisionPorPromotor;
     /** Activa o Finalizada. */
     private String estado;
 
-    /** [verificar] Se considera finalizada si se marcó así o si ya pasó su fecha de fin. */
+    /** Se considera finalizada si se marcó así o si ya pasó su fecha de fin. */
     public boolean estaFinalizada() {
         return "Finalizada".equals(estado) || (fechaFin != null && fechaFin.isBefore(LocalDate.now()));
     }

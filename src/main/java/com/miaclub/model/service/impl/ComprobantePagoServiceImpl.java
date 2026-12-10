@@ -57,7 +57,7 @@ public class ComprobantePagoServiceImpl implements IComprobantePagoService {
             throw new ReglaNegocioException("La comanda no tiene un pago registrado");
         }
         if (!ComprobantePago.TIPOS.contains(dto.getTipo())) {
-            throw new ReglaNegocioException("Complete todos los campos");   // [verificar] tipo vacío: no está en el DAS
+            throw new ReglaNegocioException("Complete todos los campos");   // tipo vacío: no está en el DAS
         }
         // Un comprobante por comanda: si ya había uno (la boleta automática), se vuelve a emitir con estos datos
         ComprobantePago comprobante = comprobanteRepository.findByIdComanda(comanda.getIdComanda())

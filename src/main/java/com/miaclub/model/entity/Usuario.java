@@ -17,7 +17,7 @@ public class Usuario implements Serializable {
 
     /**
      * Rol del cliente que se registra solo (Registrar Usuario). Es el actor "Usuario" del modelo de CUS v6,
-     * que la ECUS v5 pone en Registrar Reserva ("Usuario y Encargado de Reservas"). [verificar] el nombre del rol.
+     * que la ECUS v5 pone en Registrar Reserva ("Usuario y Encargado de Reservas"). el nombre del rol.
      */
     public static final String CLIENTE = "Usuario";
 
@@ -47,7 +47,7 @@ public class Usuario implements Serializable {
 
     private String estado;
 
-    /** Nombre del actor: Cajero, Seguridad, etc. [verificar] No está en el diagrama de clases, pero el DAS pide "menú según el rol". */
+    /** Nombre del actor: Cajero, Seguridad, etc. No está en el diagrama de clases, pero el DAS pide "menú según el rol". */
     private String rol;
 
     /** Recuperar Contraseña: código de verificación (cifrado con BCrypt) y hasta cuándo vale. */

@@ -87,7 +87,7 @@ public class ComisionServiceImpl implements IComisionService {
         if (ingresos == 0) {
             throw new ReglaNegocioException("El promotor no tiene ingresos registrados");
         }
-        // [verificar] no está en el DAS: sin campaña no hay "Comisión por promotor" para calcular
+        // no está en el DAS: sin campaña no hay "Comisión por promotor" para calcular
         CampanaPromocional campana = campanaRepository.findFirstByIdEventoOrderByIdCampanaDesc(dto.getIdEvento())
                 .orElseThrow(() -> new ReglaNegocioException("El evento no tiene una campaña con comisión por promotor"));
         // Si ya había una comisión por liquidar del promotor en el evento, se vuelve a calcular en vez de duplicarla
@@ -158,7 +158,7 @@ public class ComisionServiceImpl implements IComisionService {
         }
         ResultadoPago resultado = metodo.procesar(liquidacion.getMontoComision());
         if (!resultado.autorizado()) {
-            throw new ReglaNegocioException("No hay respuesta de la entidad financiera");   // [verificar] no está en este DAS
+            throw new ReglaNegocioException("No hay respuesta de la entidad financiera");   // no está en este DAS
         }
         mapper.pagar(dto, liquidacion);   // Registrar pago de comisión y actualizar estado a "Pagada"
         eventos.publishEvent(new OperacionRealizadaEvent("Registrar Pago de Comisión", usuario,
